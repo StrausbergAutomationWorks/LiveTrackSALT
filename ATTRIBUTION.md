@@ -15,11 +15,15 @@ adsb.lol while adsb.fi is failing. A focus area lying inside Live Track Aircraft
 that circle's last answer, which may also have come from adsb.lol. An aircraft drawn from such an answer
 credits adsb.lol.
 
-## Vessel positions: aisstream.io
+## Vessel positions: Open Waters AIS
 
-Vessel positions are streamed at runtime from [aisstream.io](https://aisstream.io), with the user's own
-account and API key. aisstream.io publishes no terms of use; every vessel's attribution names it. Nothing
-from it is shipped in this repository.
+Vessel positions are streamed at runtime from [Open Waters AIS](https://openwaters.io/ais/), with a free
+personal token made once for the install (no account, no email), or the user's own token. Each record
+carries the credit line Open Waters asks to be shown (for example "Open Waters AIS (https://openwaters.io/ais/).
+AISHub (https://www.aishub.net)"), and every vessel's attribution carries it. Personal use is free; each data
+source keeps its own licence and attribution (<https://openwaters.io/ais/#license>). Nothing from it is
+shipped in this repository. Until version 0.1.6 the source was aisstream.io, which published no terms of use
+and stops on 31 December 2026.
 
 ## The lists: EnforcementAircraft and EnforcementVessels (ODbL v1.0)
 

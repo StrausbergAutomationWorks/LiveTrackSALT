@@ -24,14 +24,14 @@ migratorio, allí donde se hace ese trabajo.
 > [Sugiérelo](#ayúdanos-a-hacerlo-crecer), o añádelo tú mismo: te ayudaremos a
 > hacerlo.
 
-**Estado: 0.1.6, publicada.** En el catálogo del Marketplace ([instálalo más
+**Estado: 0.1.7, publicada.** En el catálogo del Marketplace ([instálalo más
 abajo](#instalarlo-paso-a-paso)).
 
-Obra original de StrausbergAutomationWorks. Sin relación con adsb.fi,
-adsb.lol, aisstream.io, la Federal Aviation Administration (Estados Unidos),
-ADS-B Radar, Planespotters.net, Wikidata, Wikimedia Commons, ninguna agencia
-del gobierno, ninguna aerolínea ni ningún operador de aviones, ni respaldado
-por ellos.
+Obra original de StrausbergAutomationWorks. Sin relación con adsb.fi, adsb.lol,
+Open Waters AIS, AISHub, la Federal Aviation Administration (Estados Unidos),
+ADS-B Radar, Planespotters.net, Wikidata, Wikimedia Commons, ninguna agencia del
+gobierno, ninguna aerolínea ni ningún operador de aviones, ni respaldado por
+ellos.
 
 > ⚠ **No es un sistema de alerta.** Muestra datos públicos, normalmente de
 > hace unos segundos y a veces de un minuto o más, y solo los aviones que
@@ -83,15 +83,15 @@ que haya dentro.
 | **Detecciones**: un avión que no está en la lista y transmite un indicativo que usa DHS (`TROY` y cifras) lleva la etiqueta "Detected, unconfirmed" (detectado, sin confirmar), se dibuja sin luces bajo un anillo blanco discontinuo, y se vigila en todas partes desde entonces | encontrado en tu zona de interés, luego en cualquier parte | adsb.fi |
 | **Cada avión de tu zona de interés**: cada uno dibujado como su propio tipo y girado hacia donde vuela | tu zona de interés | adsb.fi, o adsb.lol |
 | **Fotos**: una foto del avión, con el nombre del fotógrafo, al señalarlo | cada avión del que Planespotters.net tiene foto | Planespotters.net ([más](#fotos)) |
+| **Buques de la Guardia Costera de la lista**: los buques de la lista pública EnforcementVessels, dentro de cuatro zonas de agua donde se hace trabajo migratorio, cada uno con su foto cuando Wikimedia Commons tiene una ([más](#fotos)) | cuatro zonas de agua | Open Waters AIS, la lista EnforcementVessels |
 
 ### Activado con tu propia clave o cuenta gratuita
 
 | Clave o cuenta gratuita | Qué añade |
 |---|---|
-| clave de **aisstream.io** | los buques de la Guardia Costera de la lista pública EnforcementVessels, dentro de cuatro zonas de agua donde se hace trabajo migratorio, cada uno con su foto cuando Wikimedia Commons tiene una ([más](#fotos)) |
 | clave de **adsb.lol** | más peticiones al día a adsb.lol, la segunda fuente, para que el mapa siga funcionando durante una caída larga de adsb.fi |
 
-Cada una se consigue en unos minutos: [paso a paso abajo](#claves-gratuitas-que-activan-más-paso-a-paso).
+Se consigue en unos minutos: [paso a paso abajo](#claves-gratuitas-que-activan-más-paso-a-paso).
 
 ---
 
@@ -104,9 +104,9 @@ dibujan dondequiera que vuelen, también en vuelos a otros países.
 | Región | Qué obtienes | De dónde | Necesita |
 |---|---|---|---|
 | **Todo el mundo** | los aviones de la lista, y cada avión de tu zona de interés, donde voluntarios mantienen receptores: densos sobre Norteamérica y Europa, más escasos en otros lugares, y pocos o ninguno lejos en el mar | adsb.fi, adsb.lol | nada |
-| **Norteamérica**: el Caribe | buques de la Guardia Costera de la lista alrededor de Puerto Rico (Estados Unidos) y en el Canal de la Mona, en el Paso de los Vientos entre Cuba y Haití, y en el Estrecho de Florida, las Bahamas y el Canal de Yucatán | aisstream.io, la lista EnforcementVessels | una clave gratuita |
+| **Norteamérica**: el Caribe | buques de la Guardia Costera de la lista alrededor de Puerto Rico (Estados Unidos) y en el Canal de la Mona, en el Paso de los Vientos entre Cuba y Haití, y en el Estrecho de Florida, las Bahamas y el Canal de Yucatán | Open Waters AIS, la lista EnforcementVessels | nada |
 | **Norteamérica**: Estados Unidos | aviones de las fuerzas federales del orden del registro de la FAA, y nombres de propietarios de aviones matriculados en los Estados Unidos | el registro de aeronaves de la FAA | nada |
-| **Norteamérica**: Estados Unidos | buques de la Guardia Costera de la lista frente al sur de California | aisstream.io, la lista EnforcementVessels | una clave gratuita |
+| **Norteamérica**: Estados Unidos | buques de la Guardia Costera de la lista frente al sur de California | Open Waters AIS, la lista EnforcementVessels | nada |
 
 ¿No está en la lista? [Dínoslo](#ayúdanos-a-hacerlo-crecer). Donde alguien
 publique los datos abiertamente, estudiaremos añadirlos.
@@ -115,11 +115,12 @@ publique los datos abiertamente, estudiaremos añadirlos.
 hay.** Un avión solo aparece si el receptor de un voluntario lo oye, o si
 varios receptores juntos pueden localizarlo.
 
-⚠ **Buques: aisstream.io no oyó ningún buque en el Canal de la Mona ni en el
-Paso de los Vientos** cuando lo medimos en octubre de 2026, así que puede que
-los buques de la lista no aparezcan allí. Fuera de las cuatro zonas, un buque
-de la lista hace trabajo normal de la Guardia Costera: se cuenta, pero no se
-dibuja.
+⚠ **Buques: aisstream.io, la fuente hasta diciembre de 2026, no oyó ningún buque
+en el Canal de la Mona ni en el Paso de los Vientos** cuando lo medimos en
+octubre de 2026, y Open Waters AIS todavía no se ha medido allí, así que puede
+que los buques de la lista no aparezcan allí. Fuera de las cuatro zonas, un
+buque de la lista hace trabajo normal de la Guardia Costera: se cuenta, pero no
+se dibuja.
 
 ---
 
@@ -244,7 +245,7 @@ Configurar** (el engranaje). Cada opción, en palabras sencillas:
 | **Radius of the focus area (km)** | hasta qué distancia del centro se muestra cada avión, de 1 a 463 km (0,6 a 288 millas) | 56 km (35 millas) |
 | **Most aircraft shown in the focus area (listed aircraft are always shown)** | un límite de seguridad, de 1 a 1000; cuando hay más aviones en la zona de interés, se conservan los más cercanos. Los aviones de la lista y los de las fuerzas federales del orden se conservan siempre | 250 |
 | **Show listed aircraft outside the focus area** | desactivado, limita también los aviones de la lista a la zona de interés | activado |
-| **aisstream.io API key, for listed vessels (optional; free at aisstream.io)** | tu propia clave para aisstream.io; sin ella no se muestra ningún buque ([cómo conseguir una](#claves-gratuitas-que-activan-más-paso-a-paso)) | vacío |
+| **Open Waters token, for listed vessels (optional; a free one is made for you)** | tu propio token de Open Waters, si tienes uno; vacío usa el gratuito creado para esta instalación ([más](#open-waters-ais-buques-de-la-guardia-costera-de-la-lista-cuatro-zonas-de-agua)) | vacío |
 | **adsb.lol API key (optional; your own, sent only to adsb.lol, which is asked while adsb.fi is failing)** | tu propia clave para adsb.lol ([cómo conseguir una](#claves-gratuitas-que-activan-más-paso-a-paso)) | vacío |
 
 Vacía un campo de clave para dejar de usar esa clave.
@@ -253,28 +254,26 @@ Vacía un campo de clave para dejar de usar esa clave.
 
 ## Claves gratuitas que activan más, paso a paso
 
-Las dos son gratuitas y personales: cada persona que instala Live Track SALT
-obtiene la suya. Pega cada una en **Configuración → Dispositivos y servicios →
-Live Track SALT → Configurar**, y elige **Enviar**.
+Solo la de adsb.lol es una clave que consigues tú. Es gratuita y personal: cada
+persona que instala Live Track SALT obtiene la suya. Pégala en **Configuración →
+Dispositivos y servicios → Live Track SALT → Configurar**, y elige **Enviar**.
 
-### aisstream.io (buques de la Guardia Costera de la lista, cuatro zonas de agua)
+### Open Waters AIS (buques de la Guardia Costera de la lista, cuatro zonas de agua)
 
-aisstream.io te identifica con una cuenta de GitHub, que también es gratuita.
+No hay nada que conseguir. La primera vez que se sigue la lista de buques, Live
+Track SALT pide a Open Waters un token personal gratuito para esta instalación y
+lo guarda en la entrada. No necesita cuenta ni correo electrónico, y no caduca.
+Si tienes un token propio (de <https://openwaters.io/ais/token/>), pégalo en
+**Open Waters token, for listed vessels (optional; a free one is made for
+you)**.
 
-1. Abre <https://aisstream.io/account> y elige **Continue with GitHub**.
-2. Crea allí una clave de API nueva. La página que hay tras el inicio de
-   sesión no es pública, así que sus botones no se nombran aquí; la
-   documentación de aisstream.io dice que las claves se crean en esta página y
-   que una clave nueva se muestra una sola vez.
-3. Copia la clave en ese momento.
-4. Pégala en **aisstream.io API key, for listed vessels (optional; free at
-   aisstream.io)**.
+⚠ Un token personal sigue como mucho 50 buques; la lista tenía 41 el 19 de
+noviembre de 2026. Live Track SALT tiene su propio token, aparte de Live Track
+Ships, así que los dos nunca comparten ese límite.
 
-⚠ aisstream.io permite tres conexiones por cuenta y tres por cada dirección
-pública de Internet. Live Track SALT usa una, para los buques de la lista; la
-comparte con Live Track Ships cuando Ships está instalado con la misma clave.
-Si otros programas usan la misma clave o la misma conexión a Internet,
-cuéntalos también.
+⚠ **aisstream.io se acaba.** Cerró las altas nuevas a finales de 2026 y deja de
+funcionar el 31 de diciembre de 2026. Una clave puesta aquí antes se descarta al
+actualizar a la 0.1.7; no hay que hacer nada.
 
 ### adsb.lol (más peticiones a la segunda fuente, todo el mundo)
 
@@ -388,8 +387,7 @@ Todo es una entidad normal de Home Assistant, así que el editor de
 automatizaciones funciona con ello, sin código.
 
 **Una notificación en el teléfono cuando un buque de la Guardia Costera de la
-lista está en una de las cuatro zonas de agua** (necesita la clave de
-aisstream.io):
+lista está en una de las cuatro zonas de agua**:
 
 1. **Configuración → Automatizaciones y escenas → Crear automatización → Crear
    nueva automatización**.
@@ -508,12 +506,11 @@ migratorio, publicada por StrausbergAutomationWorks, cada uno con su fuente,
 junto con las cuatro zonas de agua donde se hace ese trabajo. El 19 de
 noviembre de 2026 tenía 41 buques.
 
-Con una clave de aisstream.io, Live Track SALT sigue esos buques por sus
-números MMSI. Un buque de la lista solo se dibuja dentro de una de las cuatro
-zonas, en verde militar con el brillo rojo y azul, con su agencia en la
-etiqueta. Al señalarlo se muestra su nombre, por ejemplo
-`USCGC Benjamin Bottoms (WPC 1132) · USCG`. Un buque que no se oye durante 30
-minutos se quita.
+Live Track SALT sigue esos buques por sus números MMSI. Un buque de la lista
+solo se dibuja dentro de una de las cuatro zonas, en verde militar con el brillo
+rojo y azul, con su agencia en la etiqueta. Al señalarlo se muestra su nombre,
+por ejemplo `USCGC Benjamin Bottoms (WPC 1132) · USCG`. Un buque que no se oye
+durante 30 minutos se quita.
 
 **Con Live Track Ships instalado**, Live Track Ships dibuja él mismo un buque
 de la lista, con el mismo aspecto, y Live Track SALT se lo deja a Ships: un
@@ -624,20 +621,21 @@ registrador los guarda una vez.
 **Sobre tu ubicación.** El centro y el radio de tu zona de interés se envían a
 adsb.fi en cada actualización, cada 15 segundos, y a adsb.lol mientras adsb.fi
 no responde. El centro se envía tal como lo has puesto, y empieza en tu casa:
-para dejar de enviar tu casa, aleja el centro de ella (**Configurar** →
-**Centre of the focus area**) o borra la entrada. Cuando tu zona de interés
-está entera dentro de la zona de Live Track Aircraft, no se envía nada para
-ella. La petición de cada minuto solo lleva los códigos hexadecimales de los
-aviones que se vigilan. aisstream.io recibe tu clave de aisstream.io y los
-números MMSI de la lista de buques, con una zona que cubre todo el mundo: nada
-sobre dónde estás. Tu clave de adsb.lol solo va a adsb.lol. Cuando alguien
-señala un avión en el mapa, su código hexadecimal se envía a
-Planespotters.net, como mucho una vez cada 12 horas por avión, y el navegador
-que muestra el mapa carga la foto desde allí. Los números IMO y MMSI de los
-buques de la lista se envían a Wikidata y los nombres de sus archivos de foto
-a Wikimedia Commons, y el navegador carga esas fotos desde Wikimedia. Todavía
-no hay ninguna opción para impedirlo. No se envía nada más sobre ti a ninguna
-parte. Cada servicio ve tu dirección de Internet, como cualquier sitio web.
+para dejar de enviar tu casa, aleja el centro de ella (**Configurar** → **Centre
+of the focus area**) o borra la entrada. Cuando tu zona de interés está entera
+dentro de la zona de Live Track Aircraft, no se envía nada para ella. La
+petición de cada minuto solo lleva los códigos hexadecimales de los aviones que
+se vigilan. Open Waters AIS recibe los números MMSI de la lista de buques y, una
+vez, para crear el token gratuito, una clave pública generada en tu Home
+Assistant, sin nombre ni correo electrónico: nada sobre dónde estás. Tu clave de
+adsb.lol solo va a adsb.lol. Cuando alguien señala un avión en el mapa, su
+código hexadecimal se envía a Planespotters.net, como mucho una vez cada 12
+horas por avión, y el navegador que muestra el mapa carga la foto desde allí.
+Los números IMO y MMSI de los buques de la lista se envían a Wikidata y los
+nombres de sus archivos de foto a Wikimedia Commons, y el navegador carga esas
+fotos desde Wikimedia. Todavía no hay ninguna opción para impedirlo. No se envía
+nada más sobre ti a ninguna parte. Cada servicio ve tu dirección de Internet,
+como cualquier sitio web.
 
 **Cuánto.** Tamaños medidos el 19 de noviembre de 2026 a las 01:25 hora
 central (Estados Unidos). ⚠ Es de noche en Norteamérica, cuando vuelan muchos
@@ -647,7 +645,7 @@ menos aviones.
 |---|---|---|---|
 | adsb.fi | cada avión de tu zona de interés, cada 15 segundos; una petición por minuto para todos los aviones vigilados juntos (los de la lista, los de las fuerzas federales del orden del registro de la FAA y las detecciones) | zona de interés de 56 km (35 millas): 0,7 KB (1 avión); de 463 km (288 millas) sobre Texas: 18,9 KB (37 aviones), y 307 KB (535 aviones) de día, el 1 de noviembre de 2026 a las 14:01; la petición de cada minuto para los 416 aviones de la lista: 3,6 KB (6 en el aire) | pregunta a adsb.lol en su lugar. Una fuente que rechaza con HTTP 429 se salta durante el tiempo que pide, hasta 15 minutos; tras dos fallos de otro tipo seguidos, durante 1 minuto, que se dobla hasta 10 minutos. Una zona de interés que falla conserva su última respuesta durante tres actualizaciones |
 | adsb.lol | las mismas peticiones, solo mientras adsb.fi no responde; la zona de interés como mucho cada 30 segundos | zona de interés de 463 km sobre Texas: 18,3 KB | lo mismo |
-| aisstream.io | una conexión, siempre abierta; los buques de la lista llegan a medida que comunican su posición | 2 mensajes, 638 bytes, en 120 segundos | se vuelve a conectar tras una pausa de 2 segundos, que se dobla hasta 5 minutos |
+| Open Waters AIS | una conexión, siempre abierta; primero envía las últimas posiciones conocidas de los buques de la lista, y luego cada uno a medida que comunica su posición | todavía sin medir | se vuelve a conectar tras una pausa de 2 segundos, que se dobla hasta 5 minutos |
 | Planespotters.net | una petición por la foto de un avión la primera vez que alguien lo señala, y luego ninguna para ese avión durante 12 horas. Las respuestas se guardan solo en memoria. El navegador que muestra el mapa carga la foto por sí mismo | 407 bytes con foto, 13 bytes sin ella (dos aviones, 21 de noviembre de 2026) | tras un HTTP 429, no se pide ninguna foto durante el tiempo que pida Planespotters.net, o durante 10 minutos; tras un HTTP 403, durante un día |
 | Wikidata y Wikimedia Commons | solo para los buques de la lista: hasta tres peticiones por cada 20 buques, como mucho una ronda cada 10 segundos; una foto encontrada se vuelve a pedir a los 30 días, un "sin foto" a los 14 | 126 KB por 20 buques, en tres respuestas de 0,8 KB, 94 KB y 31 KB; 15 fotos encontradas (21 de noviembre de 2026) | se vuelve a pedir un minuto después |
 | EnforcementAircraft, desde GitHub | un archivo de sumas de comprobación cada 6 horas; la lista en sí solo si ha cambiado | sumas de comprobación 91 bytes; lista 292 KB | se reintenta en la siguiente comprobación de cada hora; tu copia sigue en uso |
@@ -746,9 +744,9 @@ o [tradúcelo con nuestra ayuda](#añadirlo-tú-mismo-con-nuestra-ayuda).
   Al instalar esta integración usas adsb.lol, y sus condiciones se aplican a
   ti. Las dos redes las mantienen voluntarios: si puedes, apóyalas aportando
   los datos de un receptor.
-* **aisstream.io** (<https://aisstream.io>): posiciones de buques, con tu
-  propia cuenta y tu propia clave. aisstream.io no publica condiciones de uso;
-  cada buque lo cita.
+* **Open Waters AIS** (<https://openwaters.io/ais/>): posiciones de buques,
+  gratuitas para uso personal. Cada buque lleva el crédito de la red que lo oyó
+  (AISHub, receptores voluntarios y otras).
 * **EnforcementAircraft** ([StrausbergAutomationWorks](https://github.com/StrausbergAutomationWorks/EnforcementAircraft)):
   la lista de aviones que se usan en el control migratorio, bajo la
   [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
@@ -789,10 +787,10 @@ Ninguna de estas organizaciones ha creado ni respaldado esta integración.
 
 **Código**: MIT, en [LICENSE](LICENSE).
 
-**Para desarrolladores:** las entidades siguen el contrato de mapa común de
-Live Track, así que cada módulo aparece en un solo mapa; los lectores de las
-listas, los iconos de aviones, la petición de aviones compartida, la conexión
-compartida con aisstream.io y la búsqueda de fotos están en la biblioteca
+**Para desarrolladores:** las entidades siguen el contrato de mapa común de Live
+Track, así que cada módulo aparece en un solo mapa; los lectores de las listas,
+los iconos de aviones, la petición de aviones compartida, la conexión compartida
+con Open Waters AIS y la búsqueda de fotos están en la biblioteca
 [saw-livetrack](https://pypi.org/project/saw-livetrack/). Las pruebas se
 ejecutan con `python -m unittest discover -s tests`, con `saw-livetrack`
 instalado.
@@ -801,15 +799,14 @@ instalado.
 
 ## Palabras clave
 
-Home Assistant control migratorio · ICE · ICE Air · vuelos de deportación ·
-CBP · DHS · Guardia Costera · aviones de inmigración · aviones de ICE ·
-inmigración · ADS-B · mapa ADS-B · AIS · seguimiento de vuelos ·
-radar de aviones · immigration enforcement · deportation flights ·
-Coast Guard · adsb.fi · adsb.lol · aisstream.io · EnforcementAircraft ·
-EnforcementVessels · registro de la FAA · ADS-B Radar · Planespotters.net ·
-fotos de aviones · Wikidata · Wikimedia Commons · geo_location ·
-tarjeta de mapa · Lovelace · HACS · Marketplace · Live Track · LiveTrack ·
-StrausbergAutomationWorks
+Home Assistant control migratorio · ICE · ICE Air · vuelos de deportación · CBP
+· DHS · Guardia Costera · aviones de inmigración · aviones de ICE · inmigración
+· ADS-B · mapa ADS-B · AIS · seguimiento de vuelos · radar de aviones ·
+immigration enforcement · deportation flights · Coast Guard · adsb.fi · adsb.lol
+· Open Waters AIS · EnforcementAircraft · EnforcementVessels · registro de la
+FAA · ADS-B Radar · Planespotters.net · fotos de aviones · Wikidata · Wikimedia
+Commons · geo_location · tarjeta de mapa · Lovelace · HACS · Marketplace · Live
+Track · LiveTrack · StrausbergAutomationWorks
 
 ---
 

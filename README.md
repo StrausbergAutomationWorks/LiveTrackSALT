@@ -21,11 +21,11 @@ work where that work happens.
 > of water, today, and we are adding more data sources. Is yours missing?
 > [Suggest it](#help-it-grow), or add it yourself: we will help you do it.
 
-**Status: 0.1.6, released.** In the Marketplace's catalog ([install it
+**Status: 0.1.7, released.** In the Marketplace's catalog ([install it
 below](#install-it-step-by-step)).
 
 Original work by StrausbergAutomationWorks. Not affiliated with, or endorsed
-by, adsb.fi, adsb.lol, aisstream.io, the Federal Aviation Administration
+by, adsb.fi, adsb.lol, Open Waters AIS, AISHub, the Federal Aviation Administration
 (United States), ADS-B Radar, Planespotters.net, Wikidata, Wikimedia
 Commons, any government agency, any airline or any aircraft operator.
 
@@ -77,15 +77,15 @@ they fly; the focus area adds every other aircraft inside it.
 | **Detections**: an aircraft not on the list that broadcasts a call sign used by DHS (`TROY` and digits) is labelled "Detected, unconfirmed", drawn without lights under a dashed white ring, and watched everywhere from then on | found in your focus area, then anywhere | adsb.fi |
 | **Every aircraft in your focus area**: each drawn as its own type and turned to the direction it flies | your focus area | adsb.fi, or adsb.lol |
 | **Photos**: a photo of an aircraft, with the photographer's name, when you point at it | every aircraft Planespotters.net has a photo of | Planespotters.net ([more](#photos)) |
+| **Listed Coast Guard vessels**: the vessels on the public EnforcementVessels list, inside four areas of water where immigration work happens, each with a photo when Wikimedia Commons has one ([more](#photos)) | four areas of water | Open Waters AIS, the EnforcementVessels list |
 
 ### Switched on by your own free key or account
 
 | Free key or account | What it adds |
 |---|---|
-| **aisstream.io** key | the Coast Guard vessels on the public EnforcementVessels list, inside four areas of water where immigration work happens, each with a photo when Wikimedia Commons has one ([more](#photos)) |
 | **adsb.lol** key | more requests a day to adsb.lol, the second source, so the map keeps going during a long adsb.fi outage |
 
-Each takes a few minutes to get: [step by step below](#free-keys-that-switch-on-more-step-by-step).
+It takes a few minutes to get: [step by step below](#free-keys-that-switch-on-more-step-by-step).
 
 ---
 
@@ -98,9 +98,9 @@ they fly, which includes flights to other countries.
 | Region | What you get | From | Needs |
 |---|---|---|---|
 | **The whole world** | listed aircraft, and every aircraft in your focus area, wherever volunteers run receivers: dense over North America and Europe, thinner elsewhere, and little or nothing far out at sea | adsb.fi, adsb.lol | nothing |
-| **North America**: the Caribbean | listed Coast Guard vessels around Puerto Rico (United States) and in the Mona Passage, in the Windward Passage between Cuba and Haiti, and in the Florida Straits, the Bahamas and the Yucatán Channel | aisstream.io, the EnforcementVessels list | a free key |
+| **North America**: the Caribbean | listed Coast Guard vessels around Puerto Rico (United States) and in the Mona Passage, in the Windward Passage between Cuba and Haiti, and in the Florida Straits, the Bahamas and the Yucatán Channel | Open Waters AIS, the EnforcementVessels list | nothing |
 | **North America**: United States | federal law-enforcement aircraft from the FAA registry, and owner names for aircraft registered in the United States | the FAA aircraft registry | nothing |
-| **North America**: United States | listed Coast Guard vessels off Southern California | aisstream.io, the EnforcementVessels list | a free key |
+| **North America**: United States | listed Coast Guard vessels off Southern California | Open Waters AIS, the EnforcementVessels list | nothing |
 
 Not on the list? [Tell us](#help-it-grow). Where someone publishes the data
 openly, we will look at adding it.
@@ -109,8 +109,10 @@ openly, we will look at adding it.
 aircraft appears only when a volunteer's receiver hears it, or when several
 receivers together can locate it.
 
-⚠ **Vessels: aisstream.io heard no vessels at all in the Mona Passage or the
-Windward Passage** when we measured in October 2026, so listed vessels there
+⚠ **Vessels: aisstream.io, the source until December 2026, heard no vessels
+at all in the Mona Passage or the Windward Passage** when we measured in
+October 2026, and Open Waters AIS has not been measured there yet, so listed
+vessels there
 may not appear. Outside the four areas a listed vessel is ordinary Coast Guard
 work: it is counted, not drawn.
 
@@ -228,7 +230,7 @@ cog). Every option, in plain words:
 | **Radius of the focus area (km)** | how far from the centre every aircraft is shown, 1 to 463 km (0.6 to 288 miles) | 56 km (35 miles) |
 | **Most aircraft shown in the focus area (listed aircraft are always shown)** | a safety limit, 1 to 1,000; when more aircraft are in the focus area, the nearest are kept. Listed aircraft and federal law-enforcement aircraft are always kept | 250 |
 | **Show listed aircraft outside the focus area** | off keeps the listed aircraft to the focus area too | on |
-| **aisstream.io API key, for listed vessels (optional; free at aisstream.io)** | your own key for aisstream.io; without it no vessels are shown ([how to get one](#free-keys-that-switch-on-more-step-by-step)) | empty |
+| **Open Waters token, for listed vessels (optional; a free one is made for you)** | your own Open Waters token, if you have one; empty uses the free one made for this install ([more](#open-waters-ais-listed-coast-guard-vessels-four-areas-of-water)) | empty |
 | **adsb.lol API key (optional; your own, sent only to adsb.lol, which is asked while adsb.fi is failing)** | your own key for adsb.lol ([how to get one](#free-keys-that-switch-on-more-step-by-step)) | empty |
 
 Clear a key field to stop using that key.
@@ -237,26 +239,26 @@ Clear a key field to stop using that key.
 
 ## Free keys that switch on more, step by step
 
-Both are free and personal: each person who installs Live Track SALT gets
-their own. Paste each into **Settings → Devices & services → Live Track
-SALT → Configure**, and choose **Submit**.
+Only adsb.lol's is a key you get yourself. It is free and personal: each
+person who installs Live Track SALT gets their own. Paste it into **Settings →
+Devices & services → Live Track SALT → Configure**, and choose **Submit**.
 
-### aisstream.io (listed Coast Guard vessels, four areas of water)
+### Open Waters AIS (listed Coast Guard vessels, four areas of water)
 
-aisstream.io signs you in with a GitHub account, which is also free.
+Nothing to get. The first time the vessel list is followed, Live Track SALT
+asks Open Waters for a free personal token for this install and keeps it in
+the entry. It needs no account and no email, and it does not expire. If you
+have a token of your own (from <https://openwaters.io/ais/token/>), paste it
+into **Open Waters token, for listed vessels (optional; a free one is made for
+you)**.
 
-1. Open <https://aisstream.io/account> and choose **Continue with GitHub**.
-2. Create a new API key there. The page behind the sign-in is not public, so
-   its buttons are not named here; aisstream.io's documentation says that keys
-   are made on this page and that a new key is shown only once.
-3. Copy the key at once.
-4. Paste it into **aisstream.io API key, for listed vessels (optional; free at aisstream.io)**.
+⚠ A personal token follows at most 50 vessels; the list held 41 on 19
+November 2026. Live Track SALT keeps its own token, apart from Live Track
+Ships, so the two never share that limit.
 
-⚠ aisstream.io allows three connections for each account and three for each
-public internet address. Live Track SALT uses one, for the listed vessels; it
-shares it with Live Track Ships when Ships is installed with the same key. If
-other programs use the same key or the same internet connection, count them
-too.
+⚠ **aisstream.io ended.** It closed to new sign-ups in late 2026 and stops on
+31 December 2026. A key entered here before is dropped at the update to 0.1.7;
+there is nothing to do.
 
 ### adsb.lol (more requests to the second source, the whole world)
 
@@ -363,7 +365,7 @@ Everything is an ordinary Home Assistant entity, so the automation editor
 works with it, no code needed.
 
 **A phone notification when a listed Coast Guard vessel is in one of the four
-areas of water** (this needs the aisstream.io key):
+areas of water**:
 
 1. **Settings → Automations & scenes → Create automation → Create new
    automation**.
@@ -473,7 +475,7 @@ by StrausbergAutomationWorks, each with its source, together with the four
 areas of water where that work happens. On 19 November 2026 it held 41
 vessels.
 
-With an aisstream.io key, Live Track SALT follows those vessels by their MMSI
+Live Track SALT follows those vessels by their MMSI
 numbers. A listed vessel is drawn only inside one of the four areas, in army
 green with the red and blue glow, labelled with its agency. Pointing at it
 shows its name, for example `USCGC Benjamin Bottoms (WPC 1132) · USCG`. A
@@ -588,9 +590,9 @@ stop sending your home, move the centre away from it (**Configure** →
 **Centre of the focus area**) or delete the entry. When your focus area lies
 wholly inside Live Track Aircraft's area, nothing is sent for it. The
 once-a-minute request carries only the hex codes of the aircraft being
-watched. aisstream.io receives your aisstream.io key and the MMSI numbers on
-the vessel list, with an area covering the whole world: nothing about where
-you are. Your adsb.lol key goes only to adsb.lol. When someone points at an
+watched. Open Waters AIS receives the MMSI numbers on the vessel list, and
+once, to make the free token, a public key made on your Home Assistant, with
+no name or email: nothing about where you are. Your adsb.lol key goes only to adsb.lol. When someone points at an
 aircraft on the map, its hex code is sent to Planespotters.net, at most once
 every 12 hours for each aircraft, and the browser showing the map loads the
 photo from there. The IMO and MMSI numbers of the listed vessels are sent to
@@ -607,7 +609,7 @@ fly.
 |---|---|---|---|
 | adsb.fi | every aircraft in your focus area, every 15 seconds; one request a minute for every watched aircraft together (the list's, the FAA registry's federal law-enforcement aircraft and the detections) | focus area of 56 km (35 miles): 0.7 KB (1 aircraft); of 463 km (288 miles) over Texas: 18.9 KB (37 aircraft), and 307 KB (535 aircraft) by day on 1 November 2026 at 14:01; the once-a-minute request for the list's 416 aircraft: 3.6 KB (6 in the air) | asks adsb.lol instead. A source that refuses with HTTP 429 is skipped for the time it asks, up to 15 minutes; after two other failures in a row, for 1 minute, doubling up to 10 minutes. A failed focus area keeps its last answer for three updates |
 | adsb.lol | the same requests, only while adsb.fi does not answer; the focus area at most every 30 seconds | focus area of 463 km over Texas: 18.3 KB | the same |
-| aisstream.io | one connection, kept open; listed vessels arrive as they report | 2 messages, 638 bytes, in 120 seconds | reconnects after a pause of 2 seconds, doubling up to 5 minutes |
+| Open Waters AIS | one connection, kept open; it first sends the last known positions of the listed vessels, then each as it reports | not yet measured | reconnects after a pause of 2 seconds, doubling up to 5 minutes |
 | Planespotters.net | one request for an aircraft's photo the first time someone points at it, then none for that aircraft for 12 hours. Answers are kept in memory only. The browser showing the map loads the photo itself | 407 bytes with a photo, 13 bytes without (two aircraft, 21 November 2026) | after HTTP 429, no photo is asked for during the time Planespotters.net asks, or for 10 minutes; after HTTP 403, for a day |
 | Wikidata and Wikimedia Commons | for listed vessels only: up to three requests for 20 vessels at a time, at most one round every 10 seconds; a photo found is asked for again after 30 days, a "no photo" after 14 | 126 KB for 20 vessels, in three answers of 0.8 KB, 94 KB and 31 KB; 15 photos found (21 November 2026) | asked again a minute later |
 | EnforcementAircraft, from GitHub | a checksum file every 6 hours; the list itself only when it has changed | checksum 91 bytes; list 292 KB | tried again at the next hourly check; the copy you have stays in use |
@@ -704,9 +706,9 @@ Found a mistake in a translation, or need another language? Tell us at
   By installing this integration you use adsb.lol, and its terms apply to you.
   Both networks are run by volunteers: if you can, support them by feeding a
   receiver.
-* **aisstream.io** (<https://aisstream.io>): vessel positions, with your own
-  account and key. aisstream.io publishes no terms of use; every vessel
-  credits it.
+* **Open Waters AIS** (<https://openwaters.io/ais/>): vessel positions, free
+  for personal use. Each vessel carries the credit of the network that heard
+  it (AISHub, volunteer receivers and others).
 * **EnforcementAircraft** ([StrausbergAutomationWorks](https://github.com/StrausbergAutomationWorks/EnforcementAircraft)):
   the list of aircraft used in immigration enforcement, under the
   [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
@@ -749,7 +751,7 @@ None of these organisations made or endorsed this integration.
 
 **For developers:** the entities follow the shared Live Track map contract,
 so every module renders on one map; the list readers, the aircraft icons, the
-shared aircraft request, the shared aisstream.io connection and the photo
+shared aircraft request, the shared Open Waters AIS connection and the photo
 lookups are in the
 [saw-livetrack](https://pypi.org/project/saw-livetrack/) library. The tests
 run with `python -m unittest discover -s tests`, with `saw-livetrack`
@@ -763,7 +765,7 @@ Home Assistant immigration enforcement · ICE · ICE Air · deportation flights 
 CBP · DHS · Coast Guard · immigration aircraft · enforcement aircraft ·
 ADS-B · ADS-B map · AIS · flight tracking · aircraft tracker ·
 vuelos de deportación · aviones de ICE · inmigración · control migratorio ·
-Guardia Costera · adsb.fi · adsb.lol · aisstream.io · EnforcementAircraft ·
+Guardia Costera · adsb.fi · adsb.lol · Open Waters AIS · EnforcementAircraft ·
 EnforcementVessels · FAA registry · ADS-B Radar · Planespotters.net ·
 aircraft photos · Wikidata · Wikimedia Commons · geo_location · map card ·
 Lovelace · HACS · Marketplace · Live Track · LiveTrack ·
