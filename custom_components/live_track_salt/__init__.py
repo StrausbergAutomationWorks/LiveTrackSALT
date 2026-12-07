@@ -25,7 +25,7 @@ from saw_livetrack import enforcement_vessels as ev
 from saw_livetrack import faa_registry as fr
 from saw_livetrack import vessel_photos as vp
 
-from .const import CONSUMER, DOMAIN
+from .const import CONF_AISSTREAM_KEY, CONSUMER, DOMAIN
 from .coordinator import EnforcementCoordinator
 from .shared_map_card import async_offer_map_card, async_withdraw_map_card
 from .web import register as register_views
@@ -64,7 +64,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     registry = fr.shared(hass.data, hass.config.path(".storage"))
     await registry.load(hass.async_add_executor_job)
     # ! ENFORCEMENT VESSELS (backlog 315): the EnforcementVessels list, one reader per instance, and its MMSIs
-    # on the shared aisstream client's VESSELS connection when the user gave an aisstream key.
+    # on the shared Open Waters client's VESSELS connection, on SALT's own token (backlog 371).
     # The reader is saw_livetrack.enforcement_vessels since 0.2.20; Live Track Ships finds the same one.
     first_vessels = ev.STORE_KEY not in hass.data
     vessel_reader = ev.shared_list(hass.data, hass.config.path(".storage", ev.CACHE_NAME))
@@ -113,7 +113,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
         coordinator = hass.data[DOMAIN].pop(entry.entry_id, None)
-        # Its MMSIs leave the shared aisstream client; the last consumer of a connection closes it.
+        # Its MMSIs leave the shared Open Waters client; the last consumer of a connection closes it.
         if coordinator is not None:
             await coordinator.async_stop_vessels()
         # Its hexes leave the union round and its claims go, so Live Track Aircraft stops skipping them.
@@ -133,3 +133,16 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 async def _reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Options changed. ! A reload does not re-import modules: changed code needs a full restart."""
     await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Version 1 -> 2 (backlog 371, 2026-12-06): aisstream.io stops on 31 December 2026, so its key is dropped from
+    data and options. Nothing else changes; the listed vessels move to Open Waters on a token made for this install at
+    the next setup (ow_token.py). A version from the future is refused."""
+    if entry.version > 2:
+        return False
+    if entry.version == 1:
+        data = {k: v for k, v in entry.data.items() if k != CONF_AISSTREAM_KEY}
+        options = {k: v for k, v in entry.options.items() if k != CONF_AISSTREAM_KEY}
+        hass.config_entries.async_update_entry(entry, data=data, options=options, version=2)
+    return True

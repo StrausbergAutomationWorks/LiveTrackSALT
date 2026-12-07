@@ -1,20 +1,20 @@
-"""Enforcement vessels: the EnforcementVessels list and the vessels it names, heard on aisstream.
+"""Enforcement vessels: the EnforcementVessels list and the vessels it names, heard on Open Waters AIS (aisstream
+until backlog 371, 2026-12-06).
 
 The list is the public data repository StrausbergAutomationWorks/EnforcementVessels (ODbL v1.0), release
 `data`: enforcementvessels.json and SHA256SUMS. Each row is a Coast Guard vessel a cited release names in
 immigration work, by MMSI; the file also carries the THEATRES, boxes where that work happens (Lee 2026-10-30).
 ! A LISTED VESSEL IS DRAWN AS ENFORCEMENT ONLY INSIDE A THEATRE BOX: the file's own rule. Outside every
 theatre it is an ordinary Coast Guard vessel and this integration does not draw it (it is counted).
-! POSITIONS: the instance's ONE aisstream client (saw_livetrack.aisstream, saw-livetrack 0.2.19, backlog 315),
-its VESSELS connection: the list's MMSIs, nationwide. Live Track Ships' areas are the other connection.
-! NEVER AN EMPTY FILTER. aisstream reads an empty FiltersShipMMSI as no filter at all, the whole world
-unfiltered; the coordinator subscribes only while the list names at least one MMSI (and saw-livetrack 0.2.20
-refuses an empty list itself).
+! POSITIONS: the instance's ONE Open Waters client (saw_livetrack.openwaters, saw-livetrack 0.2.46, backlog 371;
+aisstream's from 0.2.19, backlog 315), its VESSELS connection on SALT's own token: the list's MMSIs, worldwide.
+! NEVER AN EMPTY LIST. A subscription with neither box nor MMSI means everything; the coordinator subscribes only
+while the list names at least one MMSI (and the client refuses an empty list itself).
 ! THE READER IS THE LIBRARY'S since saw-livetrack 0.2.20: saw_livetrack.enforcement_vessels, moved from here by span
 (backlog 315 task 5a), because Live Track Ships is its second reader (rule 2). One reader per instance, the same
 store key and cache file as before. This module keeps the tracker.
 ! ONE VESSEL, ONE MARKER (Lee 2026-10-30 22:15, backlog 315 task 5): a vessel another consumer CLAIMS on the shared
-aisstream client is not drawn here, only counted (claimed_elsewhere). Live Track Ships claims every vessel it
+AIS client is not drawn here, only counted (claimed_elsewhere). Live Track Ships claims every vessel it
 draws and draws a listed one itself, with the list's look, anywhere. SALT claims nothing: Ships does not skip, so
 SALT is the one that steps aside.
 ! No Home Assistant import and no aiohttp import: the session and the executor come from the caller.
@@ -83,7 +83,7 @@ class VesselTracker:
     def build(self, reader: VesselList, picture_url, skip=frozenset()) -> tuple[dict[str, dict], int]:
         """({mmsi: record} for listed vessels inside a theatre, how many listed vessels were heard outside every
         theatre). Stale vessels are forgotten here. picture_url(key, tone, weight, lights) -> str. skip: the MMSIs
-        another consumer claims (saw_livetrack.aisstream claimed_by_others), not drawn wherever they are and
+        another consumer claims (saw_livetrack.openwaters claimed_by_others), not drawn wherever they are and
         counted in self.claimed_elsewhere."""
         now = self._clock()
         out: dict[str, dict] = {}
@@ -117,7 +117,10 @@ class VesselTracker:
             "object_ids": {"mmsi": v.mmsi},
             "theatre": theatre.name,
             "observed_at": _iso(obs.observed_at),
-            "feed": "aisstream",
+            # The network that heard it, as Open Waters names it (aishub, a station, a national feed).
+            "feed": (getattr(obs, "extra", None) or {}).get("feed") or "openwaters",
+            # Open Waters' credit line for this record, shown by the entity (backlog 371).
+            "attribution": (getattr(obs, "extra", None) or {}).get("attribution"),
             "icon": "mdi:ferry",
         }
         if obs.name:

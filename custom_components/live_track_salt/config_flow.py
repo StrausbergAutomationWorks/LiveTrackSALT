@@ -18,7 +18,7 @@ from homeassistant.helpers.selector import (
 
 from .centre import from_form, to_form
 from .const import (
-    CONF_ADSBLOL_KEY, CONF_AISSTREAM_KEY, CONF_LATITUDE, CONF_LOCATION, CONF_LONGITUDE, CONF_MAX_AIRCRAFT, CONF_NATIONWIDE,
+    CONF_ADSBLOL_KEY, CONF_OW_TOKEN, CONF_LATITUDE, CONF_LOCATION, CONF_LONGITUDE, CONF_MAX_AIRCRAFT, CONF_NATIONWIDE,
     CONF_RADIUS_KM,
     DEFAULT_MAX_AIRCRAFT, DEFAULT_NATIONWIDE, DEFAULT_RADIUS_KM, DOMAIN, MAX_MAX_AIRCRAFT, MAX_RADIUS_KM,
     MIN_MAX_AIRCRAFT, MIN_RADIUS_KM,
@@ -41,8 +41,8 @@ def _schema(defaults: dict[str, Any], hass) -> vol.Schema:
         vol.Required(CONF_MAX_AIRCRAFT, default=defaults.get(CONF_MAX_AIRCRAFT, DEFAULT_MAX_AIRCRAFT)):
             vol.All(vol.Coerce(int), vol.Range(min=MIN_MAX_AIRCRAFT, max=MAX_MAX_AIRCRAFT)),
         vol.Required(CONF_NATIONWIDE, default=defaults.get(CONF_NATIONWIDE, DEFAULT_NATIONWIDE)): bool,
-        # ! OPTIONAL (backlog 315): the user's own aisstream.io key; without it SALT draws no vessels.
-        vol.Optional(CONF_AISSTREAM_KEY, default=defaults.get(CONF_AISSTREAM_KEY, "")): str,
+        # ! OPTIONAL (backlog 371): the user's own Open Waters token; empty means the one made for this install.
+        vol.Optional(CONF_OW_TOKEN, default=defaults.get(CONF_OW_TOKEN, "")): str,
         # ! OPTIONAL (backlog 336): the user's own adsb.lol API key, masked. suggested_value, not default: with a
         # default, a cleared field sends nothing and the old key would come back.
         vol.Optional(CONF_ADSBLOL_KEY, description={"suggested_value": defaults.get(CONF_ADSBLOL_KEY, "")}):
@@ -51,7 +51,8 @@ def _schema(defaults: dict[str, Any], hass) -> vol.Schema:
 
 
 class EnforcementConfigFlow(ConfigFlow, domain=DOMAIN):
-    VERSION = 1
+    # 2 (backlog 371): the aisstream key dropped, __init__.async_migrate_entry.
+    VERSION = 2
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> FlowResult:
         errors: dict[str, str] = {}
@@ -59,6 +60,7 @@ class EnforcementConfigFlow(ConfigFlow, domain=DOMAIN):
             values, error = from_form(user_input)
             # Stored without surrounding spaces, "" meaning none, so a cleared key is not read back from entry.data.
             values[CONF_ADSBLOL_KEY] = (values.get(CONF_ADSBLOL_KEY) or "").strip()
+            values[CONF_OW_TOKEN] = (values.get(CONF_OW_TOKEN) or "").strip()
             if error is None:
                 return self.async_create_entry(title=_title(values), data=values)
             errors[CONF_LOCATION] = error
@@ -80,6 +82,7 @@ class EnforcementOptionsFlow(OptionsFlow):
             values, error = from_form(user_input)
             # Stored without surrounding spaces, "" meaning none, so a cleared key is not read back from entry.data.
             values[CONF_ADSBLOL_KEY] = (values.get(CONF_ADSBLOL_KEY) or "").strip()
+            values[CONF_OW_TOKEN] = (values.get(CONF_OW_TOKEN) or "").strip()
             if error is None:
                 # ! TITLE AND OPTIONS IN ONE CALL, as Live Track Aircraft learned (2026-09-19): a
                 # title-only update reloads the entry before the new options are stored.

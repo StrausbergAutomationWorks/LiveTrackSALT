@@ -21,19 +21,21 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from saw_livetrack import adsb_poll as ap
-from saw_livetrack import aisstream as ais_client
+# The shared AIS client: Open Waters since backlog 371 (aisstream.io stops 31 December 2026). The alias is kept.
+from saw_livetrack import openwaters as ais_client
 from saw_livetrack import enforcement_list as el
 from saw_livetrack import faa_registry as fr
 from saw_livetrack.enforcement_vessels import VesselList
 
 from . import icons
 from .const import (
-    CONF_ADSBLOL_KEY, CONF_AISSTREAM_KEY, CONF_LATITUDE, CONF_LONGITUDE, CONF_MAX_AIRCRAFT, CONF_NATIONWIDE, CONF_RADIUS_KM, CONSUMER, DOMAIN,
+    CONF_ADSBLOL_KEY, CONF_LATITUDE, CONF_LONGITUDE, CONF_MAX_AIRCRAFT, CONF_NATIONWIDE, CONF_RADIUS_KM, CONSUMER, DOMAIN,
     DEFAULT_MAX_AIRCRAFT, DEFAULT_NATIONWIDE, DEFAULT_RADIUS_KM, LOL_CIRCLE_EVERY_S, MAX_TRANSIENT_FAILURES, SCAN_INTERVAL_S,
     USER_AGENT, VESSEL_CONSUMER,
 )
 from .tracker import Tracker
 from .vessels import VesselTracker
+from . import ow_token as _ow
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -67,35 +69,44 @@ class EnforcementCoordinator(DataUpdateCoordinator):
         # set, in HA storage under this domain; loaded before the first poll, saved when a new hex is detected.
         self._detections_store = Store(hass, 1, f"{DOMAIN}.detections")
         self._detections_loaded = False
-        # ! ENFORCEMENT VESSELS (backlog 315): the list's MMSIs on the shared aisstream client's VESSELS
-        # connection; positions arrive pushed into self.vessels, and each poll draws what is inside a theatre.
-        self.aisstream_key = str(opts.get(CONF_AISSTREAM_KEY) or "").strip()
+        # ! ENFORCEMENT VESSELS (backlog 315, 371): the list's MMSIs on the shared Open Waters client's VESSELS
+        # connection, on SALT's own token; positions arrive pushed into self.vessels, and each poll draws what is
+        # inside a theatre. The token is minted on first need (ow_token.async_token), never logged.
+        self._entry = entry
+        self.ow_token = _ow.configured_token(entry)
+        self._vessel_token: str | None = None             # the token the client was last given
         self.vessel_reader = vessel_reader
         self.vessels = VesselTracker(self.latitude, self.longitude)
         self._vessel_mmsis: frozenset | None = None     # what the client was last given; None = not added
-        self.vessel_status = "no API key" if not self.aisstream_key else "no list"
+        self.vessel_status = "no list"
 
     async def async_sync_vessels(self) -> None:
-        """The VESSELS subscription follows the list. ! NEVER AN EMPTY FILTER: aisstream reads an empty
-        FiltersShipMMSI as the whole world unfiltered, so with no key or no MMSI there is no subscription."""
+        """The VESSELS subscription follows the list. ! NEVER AN EMPTY LIST: a subscribe with neither box nor MMSI
+        means everything, so with no MMSI there is no subscription. A token made after the first try (a failed mint)
+        replaces the anonymous subscription."""
         client = ais_client.shared(self.hass.data)
-        want = (self.vessel_reader.watched() if self.aisstream_key and self.vessel_reader is not None
-                else frozenset())
+        want = self.vessel_reader.watched() if self.vessel_reader is not None else frozenset()
+        if want and not self.ow_token:
+            self.ow_token = await _ow.async_token(self.hass, self._entry)
         try:
             if not want:
                 if self._vessel_mmsis is not None:
                     self._vessel_mmsis = None
                     await client.remove(VESSEL_CONSUMER)
-                self.vessel_status = "no API key" if not self.aisstream_key else "no list"
+                self.vessel_status = "no list"
                 return
+            if self._vessel_mmsis is not None and self._vessel_token != self.ow_token:
+                self._vessel_mmsis = None
+                await client.remove(VESSEL_CONSUMER)
             if self._vessel_mmsis is None:
-                client.add_vessels(VESSEL_CONSUMER, async_get_clientsession(self.hass), self.aisstream_key,
+                self._vessel_token = self.ow_token
+                client.add_vessels(VESSEL_CONSUMER, async_get_clientsession(self.hass), self.ow_token,
                                    sorted(want), self.vessels.deliver, DOMAIN,
                                    create_task=lambda coro, name: self.hass.async_create_background_task(coro, name))
             elif want != self._vessel_mmsis:
                 client.update(VESSEL_CONSUMER, mmsis=sorted(want))
             self._vessel_mmsis = want
-        except ValueError as err:          # past aisstream's 200 MMSIs per subscription
+        except ValueError as err:          # past the token's MMSIs per subscription (50 personal, 10 anonymous)
             self.vessel_status = str(err)
             _LOGGER.warning("Enforcement vessels not subscribed: %s", err)
 
@@ -161,7 +172,7 @@ class EnforcementCoordinator(DataUpdateCoordinator):
         in_circle = {o.identity for o in self._circle}
         for hex_id, rec in aircraft.items():
             rec["feed"] = self.circle_source if hex_id in in_circle and not rec.get("outside_radius") else self.poll.hex_source
-        # ! ONE VESSEL, ONE MARKER (backlog 315 task 5): what another consumer claims on the shared aisstream client
+        # ! ONE VESSEL, ONE MARKER (backlog 315 task 5): what another consumer claims on the shared AIS client
         # (Live Track Ships, which draws a listed vessel itself) is left to it. SALT claims nothing for vessels.
         vessel_skip = (ais_client.shared(self.hass.data).claimed_by_others(VESSEL_CONSUMER)
                        if self.vessel_reader is not None else frozenset())

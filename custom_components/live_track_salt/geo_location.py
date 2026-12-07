@@ -181,7 +181,8 @@ class EnforcementVessel(GeolocationEvent):
 
     @property
     def attribution(self) -> str:
-        return AIS_ATTRIBUTION + "; " + VESSEL_LIST_ATTRIBUTION
+        # The record's own Open Waters line when it has one (it names the network that heard the vessel).
+        return ((self._rec() or {}).get("attribution") or AIS_ATTRIBUTION) + "; " + VESSEL_LIST_ATTRIBUTION
 
     @property
     def icon(self) -> str:

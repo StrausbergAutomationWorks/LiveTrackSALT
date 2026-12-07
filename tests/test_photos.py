@@ -106,7 +106,7 @@ class Entities(unittest.TestCase):
 class Manifest(unittest.TestCase):
     def test_library_floor(self):
         req = json.loads(source("manifest.json"))["requirements"]
-        self.assertIn("saw-livetrack>=0.2.43,<0.3", req)
+        self.assertIn("saw-livetrack>=0.2.46,<0.3", req)
 
 
 if __name__ == "__main__":

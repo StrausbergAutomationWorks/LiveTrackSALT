@@ -219,10 +219,11 @@ class Wiring(unittest.TestCase):
         co = source("coordinator.py")
         body = co[co.index("async def async_sync_vessels"):co.index("async def async_stop_vessels")]
         self.assertLess(body.index("if not want:"), body.index("client.add_vessels("))
-        self.assertIn("self.aisstream_key and self.vessel_reader is not None", body)
+        self.assertIn("want = self.vessel_reader.watched() if self.vessel_reader is not None else frozenset()", body)
+        self.assertIn("client.add_vessels(VESSEL_CONSUMER, async_get_clientsession(self.hass), self.ow_token,", body)
 
     def test_others_claims_are_skipped_and_none_made(self):
-        """Backlog 315 task 5: SALT skips what another consumer claims on the aisstream client and claims nothing."""
+        """Backlog 315 task 5: SALT skips what another consumer claims on the shared AIS client and claims nothing."""
         co = source("coordinator.py")
         self.assertIn("ais_client.shared(self.hass.data).claimed_by_others(VESSEL_CONSUMER)", co)
         self.assertIn("self.vessels.build(self.vessel_reader, icons.picture_url, vessel_skip)", co)
@@ -237,9 +238,23 @@ class Wiring(unittest.TestCase):
         self.assertIn('"name", "operator_short"', passthrough)
         self.assertIn("await coordinator.async_stop_vessels()", source("__init__.py"))
 
-    def test_key_is_optional(self):
+    def test_token_is_optional(self):
         flow = source("config_flow.py")
-        self.assertIn("vol.Optional(CONF_AISSTREAM_KEY", flow)
+        self.assertIn("vol.Optional(CONF_OW_TOKEN", flow)
+        self.assertNotIn("CONF_AISSTREAM_KEY", flow)
+
+    def test_on_open_waters(self):
+        """Backlog 371: aisstream.io stops 31 December 2026; SALT's vessels are on the Open Waters client."""
+        co = source("coordinator.py")
+        self.assertIn("from saw_livetrack import openwaters as ais_client", co)
+        self.assertNotIn("saw_livetrack import aisstream", co)
+        self.assertIn("self.ow_token = await _ow.async_token(self.hass, self._entry)", co)
+        geo = source("geo_location.py")
+        self.assertIn('(self._rec() or {}).get("attribution") or AIS_ATTRIBUTION', geo)
+        self.assertIn('"attribution": (getattr(obs, "extra", None) or {}).get("attribution")', source("vessels.py"))
+        init = source("__init__.py")
+        self.assertIn("async def async_migrate_entry", init)
+        self.assertIn("k != CONF_AISSTREAM_KEY", init)
 
 
 if __name__ == "__main__":
