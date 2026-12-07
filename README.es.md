@@ -24,7 +24,7 @@ migratorio, allí donde se hace ese trabajo.
 > [Sugiérelo](#ayúdanos-a-hacerlo-crecer), o añádelo tú mismo: te ayudaremos a
 > hacerlo.
 
-**Estado: 0.1.7, publicada.** En el catálogo del Marketplace ([instálalo más
+**Estado: 0.1.8, publicada.** En el catálogo del Marketplace ([instálalo más
 abajo](#instalarlo-paso-a-paso)).
 
 Obra original de StrausbergAutomationWorks. Sin relación con adsb.fi, adsb.lol,
