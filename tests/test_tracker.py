@@ -355,7 +355,7 @@ class TestBoundaries(unittest.TestCase):
         self.assertIn('else self.poll.hex_source', coord)
         geo = dict(self._code())["geo_location.py"]
         self.assertIn('LOL_ATTRIBUTION if rec.get("feed") == "adsb.lol" else FEED_ATTRIBUTION', geo)
-        self.assertIn('"saw-livetrack>=0.2.46,<0.3"', dict(self._code())["manifest.json"])   # 0.2.36: the adsb.lol key (backlog 336); 0.2.42: only our own map-card resource rows; 0.2.43: the photos
+        self.assertIn('"saw-livetrack>=0.2.47,<0.3"', dict(self._code())["manifest.json"])   # 0.2.36: the adsb.lol key (backlog 336); 0.2.42: only our own map-card resource rows; 0.2.43: the photos
 
     def test_the_registry_is_loaded_refreshed_and_passed(self):
         init = dict(self._code())["__init__.py"]
@@ -365,7 +365,7 @@ class TestBoundaries(unittest.TestCase):
         self.assertIn("async_track_time_interval(hass, _check_registry, REGISTRY_TICK)", init)
         coord = dict(self._code())["coordinator.py"]
         self.assertIn("self.registry.gov.federal_law_enforcement_hexes()", coord)
-        self.assertIn("Tracker(self.latitude, self.longitude, self.radius_km, registry)", coord)
+        self.assertIn("Tracker(self.latitude, self.longitude, self.radius_km, registry, self.adsbdb)", coord)
 
     def test_the_ice_air_flight_flags_are_published(self):
         # 2026-10-31 (Lee 01:45): measured 2026-10-30, the record held them and the entity did not.

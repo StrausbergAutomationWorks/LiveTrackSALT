@@ -38,6 +38,10 @@ saw_livetrack.faa_registry, else the feed's flags (military green), else none; t
 (sourced) or the ring (detected), never the fill. So Florida State Guard's 12 and one FHP aircraft fill
 orange (the FAA names a plain government owner) with the glow. With no registry row an aircraft fills
 as an ordinary one.
+! A ROUTE, FOR EVERY AIRCRAFT (2026-12-17): from adsbdb, through the library's one client for the
+Home Assistant instance (saw_livetrack.adsbdb), so Live Track Aircraft beside it shares the cache and the request
+limit, and shown only when it fits where the aircraft is. Listed and government aircraft, ICE Air's call signs and hidden
+identities are asked too, whatever the shape of their call sign; any other aircraft only on an airline-shaped one (_route).
 ! operator_short, for the hover's first line (06_MAP_CONTRACT.md D4b rule 12): the registry's agency
 code or force's short name, else the list's agency for a sourced aircraft.
 """
@@ -47,12 +51,16 @@ import re
 from datetime import UTC, datetime
 from typing import Any
 
+from saw_livetrack import adsbdb
 from saw_livetrack import aircraft_icons as lib
 from saw_livetrack import airlines
 from saw_livetrack import enforcement_list as el
 from saw_livetrack import faa_registry as fr
 from saw_livetrack.adsb_poll import Observation, km_between
 from saw_livetrack.aircraft_icons import airframe
+from saw_livetrack.aircraft_types import describe_aircraft
+from saw_livetrack.airport_display import shown_code, shown_name
+from saw_livetrack.arrival import estimated_arrival
 
 from . import icons
 from .const import MAX_SEGMENT_S, SLOW_GROUND_SPEED_KMH
@@ -85,10 +93,12 @@ def _shorten(text: str) -> str:
 class Tracker:
     """Holds the fixes; build() turns one poll's observations into {hex: record}."""
 
-    def __init__(self, latitude: float, longitude: float, radius_km: float, registry=None) -> None:
-        """registry: anything with lookup_government(hex) (saw_livetrack.faa_registry.FaaRegistry), or None."""
+    def __init__(self, latitude: float, longitude: float, radius_km: float, registry=None, routes=None) -> None:
+        """registry: anything with lookup_government(hex) (saw_livetrack.faa_registry.FaaRegistry), or None.
+        routes: the instance's adsbdb client (saw_livetrack.adsbdb.shared), or None for no routes."""
         self.latitude, self.longitude, self.radius_km = latitude, longitude, radius_km
         self.registry = registry
+        self.routes = routes
         self._fix: dict[str, Fix] = {}
         self._prev_fix: dict[str, Fix] = {}
         self._angle: dict[str, float] = {}
@@ -232,6 +242,7 @@ class Tracker:
                 rec[key] = value
         rec.update(self._describe(obs, entry, fed))
         rec["marker_label"] = marker_label(obs, rec)
+        rec.update(self._route(obs, rec, latest))
         if prev is not None:
             segment = latest[2] - prev[2]
             if 0 < segment <= MAX_SEGMENT_S:
@@ -241,6 +252,30 @@ class Tracker:
                 rec["segment_duration_s"] = segment
         self._last_rec[obs.identity] = rec
         return rec
+
+    def _route(self, obs: Observation, rec: dict[str, Any], fix: Fix) -> dict[str, Any]:
+        """The route fields, or {}: adsbdb's answer for this call sign when it fits this position. The answer comes
+        from the client's memory; a call sign not asked yet is queued there and gets its route on a later poll."""
+        if self.routes is None:
+            return {}
+        # ! What this integration is about is asked whatever its call sign looks like: VELUX55, TROY702, N243TX.
+        ours = bool(rec.get("enforcement_status") or rec.get("identified_by") or rec.get("ice_air_flight")
+                    or rec.get("identity_hidden"))
+        leg, _, _ = adsbdb.choose(self.routes.route(obs.callsign, fix[2], any_shape=ours), None, fix[0], fix[1],
+                                  None if obs.altitude_m is None else obs.altitude_m * adsbdb.FT_PER_M)
+        if leg is None:
+            return {}
+        out: dict[str, Any] = {"route_source": adsbdb.ROUTE_SOURCE}
+        for end in ("origin", "destination"):
+            code = leg[end + "_icao"]
+            out[end + "_icao"] = shown_code(code)
+            name = shown_name(code, None, leg[end + "_name"])
+            if name:
+                out[end + "_name"] = name
+        eta = estimated_arrival(leg, fix[0], fix[1], obs.speed_kmh, obs.emitter_category, fix[2])
+        if eta is not None:
+            out["arrival_estimated_at"] = _iso(round(eta))
+        return out
 
     def _describe(self, obs: Observation, entry: el.Entry | None,
                   fed: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -270,6 +305,9 @@ class Tracker:
             out["icon_rotation_deg"] = angle
             out["icon_rotation_basis"] = basis
 
+        name = describe_aircraft(obs.type_code)
+        if name:
+            out["aircraft_name"] = name
         # ! The owner rules, as Live Track Aircraft's coordinator: the registry's row, then the feed's flags.
         gov = self.registry.lookup_government(obs.identity) if self.registry is not None else None
         military, category, extra = fr.from_feed_flags(obs.db_flags, obs.own_op, gov)

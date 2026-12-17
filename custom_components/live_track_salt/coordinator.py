@@ -21,6 +21,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from saw_livetrack import adsb_poll as ap
+from saw_livetrack import adsbdb
 # The shared AIS client: Open Waters since backlog 371 (aisstream.io stops 31 December 2026). The alias is kept.
 from saw_livetrack import openwaters as ais_client
 from saw_livetrack import enforcement_list as el
@@ -60,7 +61,10 @@ class EnforcementCoordinator(DataUpdateCoordinator):
         poll.set_key(CONSUMER, self.adsblol_key)
         self.reader = reader
         self.registry = registry
-        self.tracker = Tracker(self.latitude, self.longitude, self.radius_km, registry)
+        # ! ROUTES FROM adsbdb: the library's ONE client for the instance, so Live Track Aircraft beside this shares the
+        # cache and the request limit (adsbdb counts requests per address).
+        self.adsbdb = adsbdb.shared(hass.data)
+        self.tracker = Tracker(self.latitude, self.longitude, self.radius_km, registry, self.adsbdb)
         self._circle: list[ap.Observation] = []
         self.circle_source = ap.FI
         self._circle_failures = 0
@@ -164,6 +168,10 @@ class EnforcementCoordinator(DataUpdateCoordinator):
         skip = self.poll.claimed_by_others(CONSUMER)
         aircraft = self.tracker.build(self._circle, listed, self.reader, skip, self.max_aircraft, federal)
         self.poll.claim(CONSUMER, aircraft.keys())
+        # Call signs the tracker queued are asked in the BACKGROUND, one at a time, so a slow answer never holds a poll
+        # up; the next poll reads them. Whichever integration starts first works the one queue.
+        if self.adsbdb.pending:
+            self.hass.async_create_background_task(self.adsbdb.async_drain(self._session), "live_track_salt_adsbdb")
         if self.tracker.detections_added:
             self.tracker.detections_added = False
             await self._detections_store.async_save(dict(self.tracker.detections))
@@ -204,6 +212,8 @@ class EnforcementCoordinator(DataUpdateCoordinator):
             "source_backoff": self.poll.backoff.status(),
             # "none", "set" or "refused" (wrong or expired: asked without it); never the key (backlog 336)
             "adsblol_key": self.poll.key_status(),
+            # adsbdb: idle, ok, the last failure, or a pause with the time it ends
+            "route_lookup": self.adsbdb.status,
             "list": self.reader.summary,
             "radius_km": self.radius_km,
             "max_aircraft": self.max_aircraft,

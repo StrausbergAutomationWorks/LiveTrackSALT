@@ -18,6 +18,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from saw_livetrack import adsbdb as _adsbdb
 from saw_livetrack import aircraft_photos as _photos
 from saw_livetrack import vessel_photos as _vphotos
 
@@ -28,7 +29,7 @@ from .const import (
 from .coordinator import EnforcementCoordinator
 
 _PASSTHROUGH = (
-    "map_layer", "identity", "marker_label", "callsign", "aircraft_type", "registration",
+    "map_layer", "identity", "marker_label", "callsign", "aircraft_type", "aircraft_name", "registration",
     "list_registration", "operator", "operator_short", "airline_short", "operator_name_source", "operator_category", "operator_state",
     "identified_by",
     # Backlog 313 part 2: the ICE Air call-sign family while the flight broadcasts it (VELUX, TYSON, TYS), and True on an
@@ -38,6 +39,8 @@ _PASSTHROUGH = (
     "is_military", "identity_hidden", "outside_radius", "emitter_category",
     "icon_rotatable", "icon_rotation_deg", "icon_rotation_basis", "squawk",
     "altitude_m", "speed_kmh", "vertical_rate_ms", "heading_deg", "course_deg",
+    # the route from adsbdb, only when it fits (tracker._route)
+    "origin_icao", "destination_icao", "origin_name", "destination_name", "route_source", "arrival_estimated_at",
     "last_seen", "observed_at", "previous_latitude", "previous_longitude",
     "previous_observed_at", "segment_duration_s",
 )
@@ -113,10 +116,14 @@ class EnforcementAircraft(GeolocationEvent):
     @property
     def attribution(self) -> str:
         # The feed the position came from (adsb.lol while adsb.fi is failing, or through another integration's circle),
-        # and the list's ODbL notice on what the list decided.
+        # the list's ODbL notice on what the list decided, and adsbdb with its two compilers on a route they gave.
         rec = self._rec() or {}
         feed = LOL_ATTRIBUTION if rec.get("feed") == "adsb.lol" else FEED_ATTRIBUTION
-        return feed + "; " + LIST_ATTRIBUTION if rec.get("enforcement_status") else feed
+        if rec.get("enforcement_status"):
+            feed += "; " + LIST_ATTRIBUTION
+        if rec.get("route_source") == _adsbdb.ROUTE_SOURCE:
+            feed += "; " + _adsbdb.ATTRIBUTION
+        return feed
 
     @property
     def icon(self) -> str:

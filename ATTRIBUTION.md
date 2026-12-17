@@ -54,6 +54,17 @@ StrausbergAutomationWorks, under the MIT licence in `LICENSE`. The brand icon in
 library's Beechcraft King Air 350 (`kingair350.svg`, drawn for StrausbergAutomationWorks to the type's
 published dimensions and donated to ADS-B Radar, so it is under ADS-B Radar's terms, above).
 
+## Flight routes: adsbdb
+
+The integration asks **adsbdb** - https://www.adsbdb.com - at runtime, once per call sign, through
+the shared `saw-livetrack` library. Nothing from adsbdb is shipped in this repository, and nothing it returns is written
+to a file: answers are held in memory and forgotten at restart.
+
+adsbdb's README (https://github.com/mrjackwills/adsbdb, read 19 October 2026) says its flight route data was compiled by
+David Taylor (Edinburgh) and Jim Mason (Glasgow), and that copying it, publishing it or adding it to another database
+needs David Taylor's explicit permission. Every aircraft showing an adsbdb route credits adsbdb and both compilers in
+its attribution.
+
 ## Aircraft photos: Planespotters.net
 
 When a viewer points at an aircraft on the map, the integration asks the Planespotters.net photo API

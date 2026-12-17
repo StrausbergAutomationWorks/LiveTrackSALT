@@ -25,8 +25,8 @@ work where that work happens.
 below](#install-it-step-by-step)).
 
 Original work by StrausbergAutomationWorks. Not affiliated with, or endorsed
-by, adsb.fi, adsb.lol, Open Waters AIS, AISHub, the Federal Aviation Administration
-(United States), ADS-B Radar, Planespotters.net, Wikidata, Wikimedia
+by, adsb.fi, adsb.lol, adsbdb, Open Waters AIS, AISHub, the Federal Aviation
+Administration (United States), ADS-B Radar, Planespotters.net, Wikidata, Wikimedia
 Commons, any government agency, any airline or any aircraft operator.
 
 > ⚠ **Not a warning system.** It shows public data, usually seconds old and
@@ -76,6 +76,7 @@ they fly; the focus area adds every other aircraft inside it.
 | **Federal law-enforcement aircraft in the FAA registry**: drawn in blue with lights, so an aircraft registered after the list was built still appears | anywhere in the world (aircraft registered in the United States) | the FAA aircraft registry (United States) |
 | **Detections**: an aircraft not on the list that broadcasts a call sign used by DHS (`TROY` and digits) is labelled "Detected, unconfirmed", drawn without lights under a dashed white ring, and watched everywhere from then on | found in your focus area, then anywhere | adsb.fi |
 | **Every aircraft in your focus area**: each drawn as its own type and turned to the direction it flies | your focus area | adsb.fi, or adsb.lol |
+| **Flight routes**: where the flight comes from and where it is going, with both airports' names and an estimated arrival time | every aircraft Live Track SALT draws, when adsbdb knows the flight and its answer fits where the aircraft is | adsbdb ([more](#flight-routes)) |
 | **Photos**: a photo of an aircraft, with the photographer's name, when you point at it | every aircraft Planespotters.net has a photo of | Planespotters.net ([more](#photos)) |
 | **Listed Coast Guard vessels**: the vessels on the public EnforcementVessels list, inside four areas of water where immigration work happens, each with a photo when Wikimedia Commons has one ([more](#photos)) | four areas of water | Open Waters AIS, the EnforcementVessels list |
 
@@ -323,8 +324,8 @@ Other Live Track modules go in `entity_filter` the same way: one more
 * A listed aircraft's label is its agency (`CBP`, `ICE`). An ICE Air charter
   reads `ICE Air Charter?`, a detection `Detected, unconfirmed`. Other
   aircraft show their call sign, their operator or their type.
-* **Point at** a marker to see who operates it, what the list says about it
-  and its photo when there is one. **Click** it for all its details and a
+* **Point at** a marker to see who operates it, what the list says about it,
+  its route when adsbdb knows it, and its photo when there is one. **Click** it for all its details and a
   larger photo, linked to its page ([Photos](#photos)).
 
 The card keeps exactly one dashboard resource row for every Live Track module
@@ -467,6 +468,26 @@ listed ones included; everywhere else Live Track SALT draws them. They share
 one request to the sources, no aircraft is drawn twice, and a focus area that
 lies wholly inside Live Track Aircraft's area costs no request of its own.
 
+### Flight routes
+
+For each aircraft, Live Track SALT asks adsbdb which route its call sign
+flies, once per call sign. The answer is shown only when it fits where the
+aircraft is: adsbdb's table is not always current, and a route that cannot be
+true is left out. The hover box then shows both airports and an estimated
+arrival time, and names adsbdb. Without a route it shows the aircraft's type
+and registration. On 17 December 2026, of 44 airline flights near Kaliningrad
+(Russia), adsbdb gave a route that fitted for 28.
+
+Listed and government aircraft and flights on an ICE Air call sign are asked
+for too, but adsbdb seldom knows them: on the same day it had a route for 4 of
+18 such call signs. Such a flight often has no regular route, so read a route
+shown there as one it has flown, not as proof of where it is going now. Any
+other aircraft that flies under its registration is not asked for.
+
+The arrival time is an estimate, not a schedule: the straight-line distance
+left, at the aircraft's speed. With Live Track Aircraft installed, the two
+share one set of answers and one limit on requests.
+
 ### Listed Coast Guard vessels
 
 [EnforcementVessels](https://github.com/StrausbergAutomationWorks/EnforcementVessels)
@@ -592,7 +613,8 @@ wholly inside Live Track Aircraft's area, nothing is sent for it. The
 once-a-minute request carries only the hex codes of the aircraft being
 watched. Open Waters AIS receives the MMSI numbers on the vessel list, and
 once, to make the free token, a public key made on your Home Assistant, with
-no name or email: nothing about where you are. Your adsb.lol key goes only to adsb.lol. When someone points at an
+no name or email: nothing about where you are. Your adsb.lol key goes only to adsb.lol. The call signs of
+the aircraft on the map are sent to adsbdb, once each. When someone points at an
 aircraft on the map, its hex code is sent to Planespotters.net, at most once
 every 12 hours for each aircraft, and the browser showing the map loads the
 photo from there. The IMO and MMSI numbers of the listed vessels are sent to
@@ -611,6 +633,7 @@ fly.
 | adsb.lol | the same requests, only while adsb.fi does not answer; the focus area at most every 30 seconds | focus area of 463 km over Texas: 18.3 KB | the same |
 | Open Waters AIS | one connection, kept open; it first sends the last known positions of the listed vessels, then each as it reports | not yet measured | reconnects after a pause of 2 seconds, doubling up to 5 minutes |
 | Planespotters.net | one request for an aircraft's photo the first time someone points at it, then none for that aircraft for 12 hours. Answers are kept in memory only. The browser showing the map loads the photo itself | 407 bytes with a photo, 13 bytes without (two aircraft, 21 November 2026) | after HTTP 429, no photo is asked for during the time Planespotters.net asks, or for 10 minutes; after HTTP 403, for a day |
+| adsbdb | one request per new call sign, at least 1 second apart and at most 200 an hour; an answer is kept 30 days, an "unknown" 24 hours. Answers are kept in memory only | about 640 bytes | not asked again for 15 minutes; all requests pause 15 minutes after HTTP 429 |
 | Wikidata and Wikimedia Commons | for listed vessels only: up to three requests for 20 vessels at a time, at most one round every 10 seconds; a photo found is asked for again after 30 days, a "no photo" after 14 | 126 KB for 20 vessels, in three answers of 0.8 KB, 94 KB and 31 KB; 15 photos found (21 November 2026) | asked again a minute later |
 | EnforcementAircraft, from GitHub | a checksum file every 6 hours; the list itself only when it has changed | checksum 91 bytes; list 292 KB | tried again at the next hourly check; the copy you have stays in use |
 | EnforcementVessels, from GitHub | a checksum file every 6 hours; the list itself only when it has changed | checksum 90 bytes; list 90 KB | the same |
@@ -729,6 +752,11 @@ Found a mistake in a translation, or need another language? Tell us at
   [ATTRIBUTION.md](ATTRIBUTION.md).
 * **The vessel icon** is Live Track Ships' hull, drawn for
   StrausbergAutomationWorks, under the MIT licence.
+* **adsbdb** (<https://www.adsbdb.com>): flight routes. Its
+  route data is the work of David Taylor (Edinburgh) and Jim Mason (Glasgow),
+  and may not be copied or republished without permission, so answers are
+  kept in memory only, never written to a file, and every aircraft showing an
+  adsbdb route credits them.
 * **Planespotters.net** (<https://www.planespotters.net>): the aircraft
   photos, through its [photo API](https://www.planespotters.net/photo/api) and
   under its terms. Each photo is the work of its photographer, who is named
@@ -765,7 +793,7 @@ Home Assistant immigration enforcement · ICE · ICE Air · deportation flights 
 CBP · DHS · Coast Guard · immigration aircraft · enforcement aircraft ·
 ADS-B · ADS-B map · AIS · flight tracking · aircraft tracker ·
 vuelos de deportación · aviones de ICE · inmigración · control migratorio ·
-Guardia Costera · adsb.fi · adsb.lol · Open Waters AIS · EnforcementAircraft ·
+Guardia Costera · adsb.fi · adsb.lol · adsbdb · Open Waters AIS · EnforcementAircraft ·
 EnforcementVessels · FAA registry · ADS-B Radar · Planespotters.net ·
 aircraft photos · Wikidata · Wikimedia Commons · geo_location · map card ·
 Lovelace · HACS · Marketplace · Live Track · LiveTrack ·
