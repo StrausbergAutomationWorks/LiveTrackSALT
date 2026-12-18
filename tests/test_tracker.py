@@ -502,14 +502,19 @@ class TestIceAirCallsign(unittest.TestCase):
         self.assertIn("aa1111", out)
         self.assertTrue(out["aa1111"]["outside_radius"])
 
-    def test_tyson_and_tys_too(self):
-        for h, cs, fam in (("aa2222", "TYSON43", "TYSON"), ("aa3333", "TYS44", "TYS")):
+    def test_the_other_families_too(self):
+        for h, cs, fam in (("aa2222", "TYSON43", "TYSON"), ("aa3333", "TYS44", "TYS"), ("aa5555", "NASH38", "NASH")):
             t, out = self.run_([self.jet(h, cs)], [])
             self.assertEqual(out[h]["marker_label"], "ICE Air Charter", cs)
             self.assertEqual(t.detections[h]["detected_by"], "callsign " + fam)
 
+    def test_a_listed_charter_on_nash_loses_the_question_mark(self):
+        t, out = self.run_([self.jet("a2c4e0", "NASH32")], [])
+        self.assertEqual((out["a2c4e0"]["ice_air_flight"], out["a2c4e0"]["marker_label"]), ("NASH", "ICE Air Charter"))
+        self.assertEqual(t.detections, {})
+
     def test_never_trumps_757_nor_a_foreign_tys(self):
-        for h, cs in (("aa3410", "TYSON1"), ("aa3410", "TYSON12"), ("e48a31", "TYS44")):
+        for h, cs in (("aa3410", "TYSON1"), ("aa3410", "TYSON12"), ("e48a31", "TYS44"), ("743596", "NASH21")):
             t, out = self.run_([self.jet(h, cs)], [])
             self.assertEqual(t.detections, {}, cs)
             self.assertNotIn("ice_air_flight", out[h])

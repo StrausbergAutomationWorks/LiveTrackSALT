@@ -18,8 +18,8 @@ What is drawn (Enforcement SSOT section 3.1, decisions A, G, K, O):
     registrant (already drawn by the owner rules). Seen while another integration draws it, it is still
     recorded, so it stays watched when it leaves that circle;
   * ! ICE AIR'S CALL SIGNS (backlog 313 part 2; Lee 2026-10-29 22:25-23:10): a flight broadcasting `VELUX`,
-    `TYSON` (2 digits) or `TYS` (1-4 digits) on a US hex IS an ICE Air flight (saw-livetrack
-    enforcement_list.ice_air_callsign; VELUX sourced from ICE Flight Monitor). For THAT flight a charter tail
+    `TYSON`, `NASH` (2 digits) or `TYS` (1-4 digits) on a US hex IS an ICE Air flight (saw-livetrack
+    enforcement_list.ice_air_callsign, which has the evidence for each). For THAT flight a charter tail
     says "ICE Air Charter" (no question mark), a DHS-owned (sourced) aircraft keeps its glow and agency, and a
     tail the list does not know is drawn as a charter and REMEMBERED as one (a synthetic `ice_air_charter`
     entry, stored with the TROY detections): watched nationwide afterwards, "ICE Air Charter?" between its ICE

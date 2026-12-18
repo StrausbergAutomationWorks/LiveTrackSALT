@@ -455,8 +455,9 @@ brillo fijo: el signo de interrogación dice que el avión hace vuelos chárter
 para ICE Air, no que este vuelo sea uno de ellos.
 
 Mientras un avión matriculado en los Estados Unidos transmite un indicativo de
-ICE Air (`VELUX` o `TYSON` con dos cifras, `TYS` con una a cuatro cifras, o
-`UX` con dos cifras, solo o detrás de `VEL` o `GXA`), es un vuelo de ICE Air:
+ICE Air (`NASH`, el que se usa desde noviembre de 2026, `VELUX` o `TYSON` con
+dos cifras, `TYS` con una a cuatro cifras, o `UX` con dos cifras, solo o detrás
+de `VEL` o `GXA`), es un vuelo de ICE Air:
 la etiqueta de un chárter pierde el signo de interrogación, un avión del
 gobierno de la lista conserva su propia etiqueta, y `ice_air_flight` nombra la
 familia del indicativo. Un avión que no está en la lista y vuela con uno en tu

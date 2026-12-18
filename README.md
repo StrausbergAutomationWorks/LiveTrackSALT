@@ -428,9 +428,9 @@ labelled `ICE Air Charter?` and drawn with a steady glow: the question mark
 says that the aircraft flies ICE Air charters, not that this flight is one.
 
 While an aircraft registered in the United States broadcasts an ICE Air call
-sign (`VELUX` or `TYSON` with two digits, `TYS` with one to four digits,
-or `UX` with two digits, alone or after `VEL` or `GXA`), it is an ICE Air
-flight: a charter's label loses its question mark, a listed government
+sign (`NASH`, the one in use since November 2026, `VELUX` or `TYSON` with two
+digits, `TYS` with one to four digits, or `UX` with two digits, alone or after
+`VEL` or `GXA`), it is an ICE Air flight: a charter's label loses its question mark, a listed government
 aircraft keeps its own label, and `ice_air_flight` names the call sign family. An aircraft not on the list that flies one in your focus area is
 drawn as a charter (`ice_air_charter_flight`), is remembered after a restart,
 is watched everywhere from then on, and is listed in the sensor's
