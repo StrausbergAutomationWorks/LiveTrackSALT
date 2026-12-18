@@ -1,4 +1,4 @@
-/*! live-track-map-card 0.1.15+2c5ae3e */
+/*! live-track-map-card 0.1.18+d31f6aa */
 /*!
  * Third-party notices for the packages bundled in this file:
  *
@@ -17030,7 +17030,7 @@ const LINKS_MAX = 4;
 
 const isObj$4 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const https = (v) => (typeof v === "string" && /^https:\/\/[^\s"'<>]+$/.test(v) ? v : null);
-const str = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
+const str$1 = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 const int = (v) => (Number.isInteger(v) && v > 0 && v < 10000 ? v : null);
 
 /**
@@ -17041,13 +17041,13 @@ const int = (v) => (Number.isInteger(v) && v > 0 && v < 10000 ? v : null);
  */
 function photoOf(v) {
   if (!isObj$4(v)) return null;
-  const url = https(v.url), page = https(v.page), credit = str(v.credit, 120);
+  const url = https(v.url), page = https(v.page), credit = str$1(v.credit, 120);
   if (!url || !page || !credit) return null;
   return {
     url, page, credit,
-    licence: str(v.licence, 60),
+    licence: str$1(v.licence, 60),
     licence_url: https(v.licence_url),
-    source: str(v.source, 60),
+    source: str$1(v.source, 60),
     width: int(v.width),
     height: int(v.height),
   };
@@ -17062,7 +17062,7 @@ function linksOf(v) {
   if (!Array.isArray(v)) return [];
   const out = [];
   for (const l of v) {
-    const url = https(l?.url), label = str(l?.label, 40);
+    const url = https(l?.url), label = str$1(l?.label, 40);
     if (url && label) out.push({ label, url });
     if (out.length === LINKS_MAX) break;
   }
@@ -17177,6 +17177,9 @@ function extrasHtml(attrs, title, trackShown = false) {
  *
  * With no route and no next stop, the names alone make the second line
  * (D4b, 2026-12-06): "Alpha Field → Bravo Town", the missing side blank.
+ *
+ * An aircraft with no route says what it is instead, its type and registration
+ * ("Airbus A350-900 · B-307Y"; 2026-12-17).
  *
  * Last, a photo with its credit when the entity publishes `marker_photo`
  * (06_MAP_CONTRACT.md D4g, backlog 346; Lee 2026-11-16): MarkerExtras.js.
@@ -17382,6 +17385,47 @@ function sourceText(a) {
 }
 
 /**
+ * Is this marker an aircraft? One on the map's air layers whose identity is its 24-bit address, as Live Track Aircraft
+ * and Live Track SALT publish it ("~" first when a ground station made the track).
+ * @param {object} a attributes
+ * @returns {boolean}
+ */
+function isAircraft(a) {
+  return (a?.map_layer === "air" || a?.map_layer === "air_low") && /^~?[0-9a-f]{6}$/i.test(text(a?.identity) ?? "");
+}
+
+/**
+ * The type as a person reads it: its name, else its designator.
+ * @param {object} a attributes
+ * @returns {string|null}
+ */
+function typeText(a) {
+  return text(a?.aircraft_name) ?? text(a?.aircraft_type);
+}
+
+/**
+ * The registration, from the feed, else from the list or registry that knows this address.
+ * @param {object} a attributes
+ * @returns {string|null}
+ */
+function registrationText(a) {
+  return text(a?.registration) ?? text(a?.list_registration);
+}
+
+/**
+ * The hover box's line for an aircraft with no route: "Airbus A350-900 · B-307Y"; null with a route, or with neither.
+ * The registration is left out when the box already opens with it (a private aircraft's call sign).
+ * @param {object} a attributes
+ * @returns {string|null}
+ */
+function typeLine(a) {
+  if (!isAircraft(a) || routeText(a)) return null;
+  const reg = registrationText(a);
+  const same = reg !== null && reg.replace(/-/g, "") === (flightText(a) ?? "").replace(/-/g, "");
+  return [typeText(a), same ? null : reg].filter(Boolean).join(OPERATOR_SEPARATOR) || null;
+}
+
+/**
  * The whole box as HTML, every line escaped.
  * @param {object} a attributes
  * @param {string} fallback the first line when there is nothing better
@@ -17393,6 +17437,8 @@ function hoverHtml(a, fallback, nowMs) {
   const first = escapeHtml(titleLine(a, fallback));
   const second = detailLine(a, nowMs);
   let html = second ? `${first}<br>${escapeHtml(second)}` : first;
+  const type = typeLine(a);
+  if (type) html += `<br>${escapeHtml(type)}`;
   const names = airportLines(a);
   if (names.length) html += `<div class="hover-airports">${names.map(escapeHtml).join("<br>")}</div>`;
   const source = sourceText(a);
@@ -17412,14 +17458,14 @@ const STORM_SOURCE_TEXT = Object.freeze({
   jtwc_eonet: "JTWC via NASA EONET",
 });
 
-const POINTS16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
+const POINTS16$1 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
   "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
 
 /**
  * @param {*} v
  * @returns {number|null} a finite number, else null
  */
-function num(v) {
+function num$1(v) {
   return typeof v === "number" && Number.isFinite(v) ? v : null;
 }
 
@@ -17438,16 +17484,16 @@ function isStorm(a) {
  */
 function stormLines(a) {
   const out = [];
-  const kmh = num(a?.max_wind_kmh);
-  const hpa = num(a?.pressure_hpa);
+  const kmh = num$1(a?.max_wind_kmh);
+  const hpa = num$1(a?.pressure_hpa);
   const parts = [];
   if (kmh !== null) parts.push(`${Math.round(kmh / 1.852)} kt (${Math.round(kmh)} km/h)`);
   if (hpa !== null) parts.push(`${Math.round(hpa)} hPa`);
   if (parts.length) out.push(parts.join(", "));
-  const c = num(a?.course_deg);
-  const s = num(a?.speed_kmh);
+  const c = num$1(a?.course_deg);
+  const s = num$1(a?.speed_kmh);
   if (c !== null && s !== null) {
-    const point = POINTS16[Math.round((((c % 360) + 360) % 360) / 22.5) % 16];
+    const point = POINTS16$1[Math.round((((c % 360) + 360) % 360) / 22.5) % 16];
     out.push(`Moving ${point} at ${Math.round(s)} km/h`);
   }
   return out;
@@ -17461,7 +17507,7 @@ function stormLines(a) {
 function stormSourceText(a) {
   const s = text(a?.storm_source);
   if (!s || !Object.prototype.hasOwnProperty.call(STORM_SOURCE_TEXT, s)) return null;
-  const n = num(a?.advisory_number);
+  const n = num$1(a?.advisory_number);
   return n !== null ? `${STORM_SOURCE_TEXT[s]}, advisory ${Math.round(n)}` : STORM_SOURCE_TEXT[s];
 }
 
@@ -17476,6 +17522,207 @@ function stormHtml(a, fallback) {
   if (src) html += `<div class="hover-source">${escapeHtml(src)}</div>`;
   return html;
 }
+
+/**
+ * An aircraft's own click box (06_MAP_CONTRACT.md D4l): what the integration knows, in one place, photo or not.
+ *
+ * Home Assistant's dialog for a `geo_location` shows its distance and its history and keeps every attribute behind its
+ * menu, so a click on an aircraft without a photo told the viewer nothing about it. Every aircraft answers a click with
+ * this box now: the flight, the route with its time and airports, then the type, registration, operator, hex code,
+ * altitude, speed and the rest, then the photo (D4g, D4i) and "Details", which opens that dialog.
+ *
+ * Only published attributes are shown, and an absent one leaves no row. Feed text is escaped.
+ */
+
+const FT_PER_M = 3.28084;
+const KMH_PER_KT = 1.852;
+const LEVEL_MS = 2.5;                                  // under about 500 ft a minute is level
+const POINTS16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
+  "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+
+const str = (v) => (typeof v === "string" && v.trim() ? v.trim() : null);
+const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const whole = (v) => Math.round(v).toLocaleString("en-US");
+
+/**
+ * The altitude as pilots and as everyone else read it, and which way it is going.
+ * @param {object} a attributes
+ * @returns {string|null}
+ */
+function altitudeText(a) {
+  const m = num(a?.altitude_m);
+  if (m === null) return null;
+  const rate = num(a?.vertical_rate_ms);
+  const way = str(a?.climb_status) ?? (rate === null ? null : rate > LEVEL_MS ? "climbing" : rate < -LEVEL_MS ? "descending" : "level");
+  return `${whole(m * FT_PER_M)} ft (${whole(m)} m)${way ? `, ${way}` : ""}`;
+}
+
+/**
+ * How this viewer's Home Assistant writes a time of day: their 12 or 24 hour choice, and the server's zone when they
+ * chose it. Anything not chosen is the browser's.
+ * @param {object} hass
+ * @returns {object} Intl.DateTimeFormat options
+ */
+function clockOptions(hass) {
+  const out = {}, locale = hass?.locale;
+  if (locale?.time_format === "12") out.hour12 = true;
+  if (locale?.time_format === "24") out.hourCycle = "h23";
+  if (locale?.time_zone === "server" && str(hass?.config?.time_zone)) out.timeZone = hass.config.time_zone;
+  return out;
+}
+
+/**
+ * @param {*} iso an instant
+ * @param {object} options clockOptions
+ * @returns {string|null} its time of day
+ */
+function clock$2(iso, options) {
+  const t = typeof iso === "string" ? Date.parse(iso) : NaN;
+  return Number.isFinite(t)
+    ? new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", ...options }) : null;
+}
+
+/**
+ * The box's rows: what is known, in order, as plain text.
+ * @param {object} a attributes
+ * @param {object} [options] clockOptions
+ * @returns {[string, string][]}
+ */
+function aircraftRows(a, options = {}) {
+  const code = str(a?.aircraft_type), type = typeText(a);
+  const speed = num(a?.speed_kmh), course = num(a?.course_deg) ?? num(a?.heading_deg);
+  const callsign = str(a?.callsign), hex = str(a?.identity);
+  return [
+    ["Type", type && code && !type.includes(code) ? `${type} (${code})` : type],
+    ["Registration", registrationText(a)],
+    ["Operator", str(a?.operator) ?? str(a?.airline_short)],
+    ["Call sign", callsign && callsign !== flightText(a) ? callsign : null],
+    ["Hex code", hex && (a?.identity_hidden === true ? `${hex.toUpperCase()} (temporary, for privacy)` : hex.toUpperCase())],
+    ["Altitude", altitudeText(a)],
+    ["Speed", speed === null ? null : `${whole(speed / KMH_PER_KT)} kt (${whole(speed)} km/h)`],
+    ["Direction", course === null ? null
+      : `${POINTS16[Math.round((((course % 360) + 360) % 360) / 22.5) % 16]} (${Math.round(((course % 360) + 360) % 360)}°)`],
+    ["Squawk", str(a?.squawk)],
+    ["Last heard", clock$2(a?.last_seen ?? a?.observed_at, options)],
+  ].filter((r) => r[1]);
+}
+
+/**
+ * The box above its photo, as HTML, every text escaped.
+ * @param {object} a attributes
+ * @param {string} title the hover box's first line
+ * @param {number} nowMs epoch milliseconds
+ * @param {object} [options] clockOptions
+ * @returns {string}
+ */
+function aircraftHtml(a, title, nowMs, options = {}) {
+  const line = detailLine(a, nowMs), names = airportLines(a), source = sourceText(a);
+  const route = line ? `<div class="ltmc-route"><b>${escapeHtml$1(line)}</b>`
+    + names.map((n) => `<br>${escapeHtml$1(n)}`).join("")
+    + (source ? `<div class="ltmc-route-source">Route from ${escapeHtml$1(source)}</div>` : "") + `</div>` : "";
+  const rows = aircraftRows(a, options).map(([k, v]) => `<tr><th>${k}</th><td>${escapeHtml$1(v)}</td></tr>`).join("");
+  return `<div class="ltmc-aircraft"><div class="ltmc-title">${escapeHtml$1(title)}</div>${route}`
+    + (rows ? `<table>${rows}</table>` : "") + `</div>`;
+}
+
+/**
+ * The hover box keeps itself inside the map (06_MAP_CONTRACT.md D4b).
+ *
+ * Leaflet opens a tooltip on the side it is told and lets the map's edge cut it off. Opened upward, a box with a photo
+ * is about 215 px tall, so for a marker in the top of the map its first lines, the flight and the route, were cut away
+ * and only the photo was left. Here the box goes above its marker when it fits there, else below, else beside it,
+ * slides along the edge to stay on the map, and keeps clear of the map's own controls and the overview panel.
+ */
+
+/** Between the box and the map's edge, px. */
+const EDGE_PAD = 4;
+/** Leaflet's stylesheet moves a tooltip this far off its marker, for the little arrow, px. */
+const ARROW = 6;
+/** The arrow stays this far from the box's corners, px. */
+const ARROW_INSET = 12;
+
+/**
+ * How much of a box cannot be seen, px²: outside the view, or under an obstacle.
+ * @param {{x: number, y: number}} p the box's top left corner
+ * @param {{w: number, h: number}} box
+ * @param {{w: number, h: number}} view
+ * @param {{x0: number, y0: number, x1: number, y1: number}[]} obstacles
+ * @returns {number}
+ */
+function hidden(p, box, view, obstacles) {
+  const over = (x0, y0, x1, y1) => Math.max(0, Math.min(p.x + box.w, x1) - Math.max(p.x, x0))
+    * Math.max(0, Math.min(p.y + box.h, y1) - Math.max(p.y, y0));
+  let out = box.w * box.h - over(0, 0, view.w, view.h);
+  for (const o of obstacles) out += over(o.x0, o.y0, o.x1, o.y1);
+  return out;
+}
+
+/**
+ * Where the box goes. All in the map container's pixels; the result is the box as SEEN, its arrow's margin included.
+ * @param {{x: number, y: number}} at the marker's centre
+ * @param {number} gap from the marker's centre to the arrow's tip
+ * @param {{w: number, h: number}} box
+ * @param {{w: number, h: number}} view the map's size
+ * @param {{x0: number, y0: number, x1: number, y1: number}[]} [obstacles] what lies over the map
+ * @returns {{side: string, x: number, y: number, tip: number}} `tip`: how far the arrow is off the box's middle
+ */
+function placeBox(at, gap, box, view, obstacles = []) {
+  // The start wins when the box is larger than the map: its first lines are the ones to read.
+  const slide = (v, len, size) => Math.max(EDGE_PAD, Math.min(v, size - len - EDGE_PAD));
+  const x = slide(at.x - box.w / 2, box.w, view.w);
+  const y = slide(at.y - box.h / 2, box.h, view.h);
+  const off = gap + ARROW;
+  let best = null;
+  for (const c of [
+    { side: "top", x, y: at.y - off - box.h },
+    { side: "bottom", x, y: at.y + off },
+    { side: "right", x: at.x + off, y },
+    { side: "left", x: at.x - off - box.w, y },
+  ]) {
+    const h = hidden(c, box, view, obstacles);
+    if (best === null || h < best.h - 1) best = { ...c, h };   // in this order when two are as good
+    if (best.h < 1) break;
+  }
+  const along = best.side === "top" || best.side === "bottom"
+    ? [at.x - (best.x + box.w / 2), box.w] : [at.y - (best.y + box.h / 2), box.h];
+  const room = Math.max(0, along[1] / 2 - ARROW_INSET);
+  return { side: best.side, x: best.x, y: best.y, tip: Math.max(-room, Math.min(room, along[0])) };
+}
+
+/**
+ * What lies over the map: its controls, and the card's overview panel beside it.
+ * @param {HTMLElement} container the map's container
+ * @returns {{x0: number, y0: number, x1: number, y1: number}[]} in the container's pixels
+ */
+function obstaclesOf(container) {
+  const c = container.getBoundingClientRect();
+  const found = [...container.querySelectorAll(".leaflet-control")];
+  const overview = container.getRootNode?.()?.querySelector?.("#overview");
+  if (overview) found.push(overview);
+  const out = [];
+  for (const el of found) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      out.push({ x0: r.left - c.left, y0: r.top - c.top, x1: r.right - c.left, y1: r.bottom - c.top });
+    }
+  }
+  return out;
+}
+
+/** A Leaflet tooltip placed by placeBox. Option `gap`: from the marker's centre to the arrow's tip, px. */
+const HoverBox = leafletSrcExports.Tooltip.extend({
+  _setPosition(pos) {
+    const map = this._map, el = this._container;
+    const at = map.layerPointToContainerPoint(pos), size = map.getSize();
+    const p = placeBox(at, this.options.gap ?? 0, { w: el.offsetWidth, h: el.offsetHeight }, { w: size.x, h: size.y },
+      obstaclesOf(map.getContainer()));
+    for (const side of ["top", "bottom", "left", "right"]) el.classList.toggle(`leaflet-tooltip-${side}`, side === p.side);
+    el.style.setProperty("--ltmc-tip", `${Math.round(p.tip)}px`);
+    // Leaflet's stylesheet adds the arrow's margin on this side: the element sits that much short of where it is seen.
+    const m = { top: [0, ARROW], bottom: [0, -ARROW], left: [ARROW, 0], right: [-ARROW, 0] }[p.side];
+    leafletSrcExports.DomUtil.setPosition(el, pos.add(new leafletSrcExports.Point(Math.round(p.x - at.x + m[0]), Math.round(p.y - at.y + m[1]))));
+  },
+});
 
 /**
  * A marker's photo, looked up when the viewer first hovers it (06_MAP_CONTRACT.md D4i `marker_photo_lookup`,
@@ -18232,7 +18479,10 @@ class CanvasMarker {
     // The hover clock must see THIS object as the entity's marker (Entity._startTooltipClock).
     dom.off("tooltipopen");
     dom.off("tooltipclose");
-    dom.on("tooltipopen", () => entity._startTooltipClock?.(self));
+    dom.on("tooltipopen", () => {
+      entity._startTooltipClock?.(self);
+      entity._closeHoverBehindPopup?.(dom);   // off() above took this with it: the hover box stayed behind the popup
+    });
     dom.on("tooltipclose", () => entity._stopTooltipClock?.());
     // A click popup PINS the promoted marker in the DOM: taking the DOM marker off the map closes
     // its popup (Leaflet binds `remove: closePopup`), so on mouseout the popup vanished before the
@@ -18629,6 +18879,21 @@ const CanvasMarkerLayer = leafletSrcExports.Renderer.extend({
     return null;
   },
 
+  /**
+   * A click that reached this canvas marker by its position, not through its DOM marker (a click on the bare map,
+   * or on a clickable shape drawn beneath it): it answers as its DOM marker would. With a click popup (D4e
+   * `marker_info`, D4g photos and links) the popup opens; otherwise its tap action.
+   * @param {CanvasMarker} it
+   */
+  _answer(it) {
+    if (it.dom.getPopup?.()) {
+      this.promote(it);
+      it.dom.openPopup?.();
+      return;
+    }
+    this._tap(it);
+  },
+
   _tap(it) {
     this.promote(it);
     const host = this._map.getContainer().getRootNode()?.host;
@@ -18809,12 +19074,25 @@ function onMapMove(e) {
 }
 
 /**
- * The map's click: tap the top canvas marker under the pointer. Bound to the map.
+ * Let the top canvas marker under a point answer a click (CanvasMarkerLayer._answer).
+ * @param {object} map
+ * @param {?object} pt layer point
+ * @returns {boolean} a canvas marker was there and answered
+ */
+function answerAt(map, pt) {
+  if (!map || !pt) return false;
+  const it = topHit(map, pt);
+  if (!it) return false;
+  it.layer._answer(it);
+  return true;
+}
+
+/**
+ * The map's click: the top canvas marker under the pointer answers it. Bound to the map.
  * @param {{layerPoint: object}} e
  */
 function onMapClick(e) {
-  const it = topHit(this, e.layerPoint);
-  if (it) it.layer._tap(it);
+  answerAt(this, e.layerPoint);
 }
 
 // Off-screen DOM markers are taken off the map (map capacity, card SSOT 2026-10-25).
@@ -20132,6 +20410,8 @@ class Entity {
       if (!ok || this.removed) return;
       this.refreshTooltip();
       this.refreshMarkerPopup();
+      // An aircraft's box that is open already gets its photo (D4l); its buttons are answered on the popup itself.
+      if (this._hasAircraftBox() && this.marker?.isPopupOpen?.()) this.marker.getPopup?.()?.update();
     });
   }
 
@@ -20317,6 +20597,7 @@ class Entity {
       }
 
       this.refreshMarkerPopup();
+      this._refreshAircraftBox();
       this.refreshMarkerPicture();
       this.refreshMarkerRotation();
       this.refreshMarkerColor();
@@ -20568,22 +20849,35 @@ class Entity {
     this._currentArrow = wanted;
   }
   /**
-   * Does a click open the popup: D4e's `marker_info`, or D4g's photo or links?
+   * Does a click open the popup: D4e's `marker_info`, D4g's photo or links, or an aircraft's own box (D4l)?
    * @returns {boolean}
    */
   _wantsPopup() {
-    return infoOf(this.attributes?.marker_info) !== null || hasExtras(this._photoAttrs());
+    return infoOf(this.attributes?.marker_info) !== null || hasExtras(this._photoAttrs()) || this._hasAircraftBox();
   }
 
   /**
-   * The click popup: D4e's text, then D4g's photo, credit and links, and "Details", which opens Home
-   * Assistant's own dialog for the entity (the click no longer does). Content is a function: read on open.
+   * An aircraft answers a click with its own box (D4l), unless the dashboard gives it another tap action.
+   * @returns {boolean}
+   */
+  _hasAircraftBox() {
+    return isAircraft(this.attributes) && (this.config.tapAction?.action ?? "more-info") === "more-info";
+  }
+
+  /**
+   * The click popup: an aircraft's own box (D4l) or D4e's text, then D4g's photo, credit and links, and "Details",
+   * which opens Home Assistant's own dialog for the entity (the click no longer does). Content is a function: read on
+   * open, and again when a photo arrives.
    * @param {object} marker
    */
   _bindPopup(marker) {
     marker.bindPopup(() => {
       const info = infoOf(this.attributes?.marker_info);
       const attrs = this._photoAttrs();   // D4i: a looked-up photo counts as the entity's own
+      if (this._hasAircraftBox()) {
+        this._fitPopup(marker);
+        return this._aircraftHtml() + (info ? infoHtml(info) : "") + extrasHtml(attrs, undefined, Boolean(this._track));
+      }
       if (!hasExtras(attrs)) return info ? infoHtml(info) : "";
       // D4e's text carries its own title; otherwise the popup is named as the hover box is (it closes now)
       const shown = Boolean(this._track);
@@ -20594,29 +20888,75 @@ class Entity {
     marker._ltmcPopupWired = true;
     // The hover box must not sit behind the popup. Leaflet 1.9 opens a hover tooltip on `click` as well as on
     // mouseover (leaflet-src.js _initTooltipInteractions), after the popup's own click handler: close it a tick later.
-    marker.on("tooltipopen", () => {
-      if (marker.isPopupOpen?.()) setTimeout(() => { if (marker.isPopupOpen?.()) marker.closeTooltip(); }, 0);
-    });
+    marker.on("tooltipopen", () => this._closeHoverBehindPopup(marker));
     marker.on("popupopen", (e) => {
       marker.closeTooltip?.();
+      this._askPhoto();   // D4i: a tap on a phone opens this without a hover before it
       const box = e.popup?.getElement?.();
-      // D4h: "Track" fetches and draws the track, "Hide track" takes it off; the popup closes so the line shows.
-      const track = box?.querySelector(".ltmc-track-button");
-      if (track) {
-        track.onclick = () => {
+      if (!box) return;
+      // On the popup, not on its buttons: the content is written again when a photo arrives, and the popup stays.
+      box.onclick = (ev) => {
+        if (ev.target?.closest?.(".ltmc-track-button")) {
+          // D4h: "Track" fetches and draws the track, "Hide track" takes it off; the popup closes so the line shows.
           marker.closePopup();
           this.toggleTrack();
-        };
-      }
-      const button = box?.querySelector(".ltmc-details-button");
-      if (!button) return;
-      button.onclick = () => {
-        marker.closePopup();
-        const ev = new Event("hass-action", { bubbles: true, composed: true });
-        ev.detail = { config: { entity: this.id, tap_action: { action: "more-info" } }, action: "tap" };
-        (marker.getElement?.() ?? this.map.getContainer()).dispatchEvent(ev);
+        } else if (ev.target?.closest?.(".ltmc-details-button")) {
+          marker.closePopup();
+          this._openDialog();
+        }
       };
     });
+  }
+
+  /**
+   * The hover box closes a tick after it opens while the click popup is open. Called here for a page element's marker,
+   * and by CanvasMarker, which takes the marker's own tooltip handlers off and puts its own on.
+   * @param {object} marker
+   */
+  _closeHoverBehindPopup(marker) {
+    if (marker.isPopupOpen?.()) setTimeout(() => { if (marker.isPopupOpen?.()) marker.closeTooltip(); }, 0);
+  }
+
+  /**
+   * Open Home Assistant's own dialog for this entity. ! ASKED FROM THE CARD, NEVER FROM THE MARKER: a marker drawn on
+   * the canvas has no element of its own (CanvasMarker.getElement answers a stand-in that cannot dispatch), and a
+   * hovered one loses its element when its popup closes, so "Details" closed the popup and opened nothing
+   * (seen live 2026-12-17). CanvasMarkerLayer._tap asks the same way.
+   */
+  _openDialog() {
+    const container = this.map.getContainer();
+    const ev = new Event("hass-action", { bubbles: true, composed: true });
+    ev.detail = { config: { entity: this.id, tap_action: { action: "more-info" } }, action: "tap" };
+    (container.getRootNode?.()?.host ?? container).dispatchEvent(ev);
+  }
+
+  /**
+   * The aircraft's box above its photo (D4l).
+   * @returns {string}
+   */
+  _aircraftHtml() {
+    const a = this.attributes ?? {};
+    return aircraftHtml(a, titleLine(a, this.tooltip), Date.now(), clockOptions(this.hass));
+  }
+
+  /**
+   * The aircraft's box is taller than a text popup: as tall as the map leaves room for, and it scrolls beyond that.
+   * Set while Leaflet reads the content, before it lays the popup out.
+   * @param {object} marker
+   */
+  _fitPopup(marker) {
+    const popup = marker.getPopup?.();
+    const height = this.map.getSize?.()?.y;
+    if (popup && height) popup.options.maxHeight = Math.max(160, height - 90);
+  }
+
+  /**
+   * An open box follows its aircraft: the lines are written again, the photo and the buttons are left alone.
+   */
+  _refreshAircraftBox() {
+    if (!this.marker?.isPopupOpen?.() || !this._hasAircraftBox()) return;
+    const el = this.marker.getPopup?.()?.getElement?.()?.querySelector(".ltmc-aircraft");
+    if (el) el.outerHTML = this._aircraftHtml();
   }
 
   /**
@@ -21245,10 +21585,10 @@ class Entity {
     if (hasInfo) this._bindPopup(marker);
     this._hasPopup = hasInfo;
     if (!this.config.distanceEntity) {
-      marker.bindTooltip(() => this.tooltipHtml(), {
-        direction: "top",
-        offset: [0, -this.config.size / 2 - 4]
-      });
+      // HoverBox: above the marker when it fits there, else where it does (D4b, 2026-12-17).
+      const box = new HoverBox({ direction: "top", gap: this.config.size / 2 + 4 });
+      box.setContent(() => this.tooltipHtml());
+      marker.bindTooltip(box);
       marker.on("tooltipopen", () => this._startTooltipClock(marker));
       marker.on("tooltipclose", () => this._stopTooltipClock());
     }
@@ -21979,7 +22319,7 @@ class MapConfig {
 
 }
 
-/* global "0.1.15+2c5ae3e" */
+/* global "0.1.18+d31f6aa" */
 
 /**
  * This card's version, stamped in at build time by build/stamp-version.js:
@@ -21989,7 +22329,7 @@ class MapConfig {
  * "0.0.0-unbuilt", which can never be mistaken for a release.
  * @type {string}
  */
-const VERSION = "0.1.15+2c5ae3e" ;
+const VERSION = "0.1.18+d31f6aa" ;
 
 class HaUrlResolveService {
   hass;
@@ -26592,8 +26932,21 @@ function layerShown(dashboardShow, attributes) {
  * replaces the file's for that key (amended 2026-11-25); every other shape
  * stays non-interactive. A key's geometry in the file
  * may be a line, drawn as a `polygons` line is (backlog 363). A publisher may
- * start its checkbox unticked with `layer_default: "off"` (backlog 363).
+ * start its checkbox unticked with `layer_default: "off"` (backlog 363). An
+ * event's style may carry `outline`, the colour its areas are stroked in, apart
+ * from the fill (amended 2026-12-07); lines ignore it. A publisher may name
+ * `zone_info_url`, a path under /api/ asked `<path>/<key>` on a click for a
+ * zone's text (amended 2026-12-08): the popup opens at once with the zone's
+ * event as its title and fills when the answer comes. A clickable shape
+ * answers only when no marker and no dot is under the pointer (amended
+ * 2026-12-09); when one is, that one answers and the shape stays shut.
  */
+
+/** A fetched zone text is kept this long per key; a click after that asks again (D12 as amended 2026-12-08). */
+const ANSWER_MS = 60 * 1000;
+
+/** A zone key that may be put after `zone_info_url`: the path rule's characters, no empty segment. */
+const KEY_PATH = /^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/;
 
 /** A clickable line is answered this many px wide, whatever its drawn weight (backlog 363). */
 const LINE_HIT_PX = 12;
@@ -26743,19 +27096,31 @@ function parseFileLineStyle(input) {
 }
 
 /**
- * Colour and priority for one event (D12 rule 8), and its optional `casing`:
- * a colour drawn beneath a line, CASING_PX either side (D12 as amended for D15).
+ * @param {*} v
+ * @returns {?string} v when it is a `#RRGGBB` colour, else null
+ */
+function hexColour(v) {
+  return typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v : null;
+}
+
+/**
+ * Colour and priority for one event (D12 rule 8), its optional `casing`: a
+ * colour drawn beneath a line, CASING_PX either side (D12 as amended for D15),
+ * and its optional `outline`: the colour an AREA is stroked in, filled in
+ * `color` (D12 as amended 2026-12-07). Each is kept only when `#RRGGBB`, and
+ * both go with the event's own style when that falls to UNKNOWN_STYLE.
  * @param {string} event
  * @param {object} styles the publisher's `styles`
- * @returns {{color: string, priority: number, casing?: string}}
+ * @returns {{color: string, priority: number, casing?: string, outline?: string}}
  */
 function styleFor(event, styles) {
   const s = isPlainObject$1(styles) ? styles[event] : undefined;
-  const color = isPlainObject$1(s) && typeof s.color === "string" && /^#[0-9a-fA-F]{6}$/.test(s.color) ? s.color : null;
+  const color = isPlainObject$1(s) ? hexColour(s.color) : null;
   const priority = isPlainObject$1(s) && Number.isInteger(s.priority) ? s.priority : null;
   if (color === null || priority === null) return { ...UNKNOWN_STYLE };
-  const casing = typeof s.casing === "string" && /^#[0-9a-fA-F]{6}$/.test(s.casing) ? s.casing : null;
-  return casing ? { color, priority, casing } : { color, priority };
+  const casing = hexColour(s.casing);
+  const outline = hexColour(s.outline);
+  return { color, priority, ...(casing ? { casing } : {}), ...(outline ? { outline } : {}) };
 }
 
 const AREA_TYPES = new Set(["Polygon", "MultiPolygon"]);
@@ -26766,6 +27131,24 @@ const AREA_TYPES = new Set(["Polygon", "MultiPolygon"]);
  */
 function isArea(g) {
   return isPlainObject$1(g) && AREA_TYPES.has(g.type) && Array.isArray(g.coordinates);
+}
+
+/**
+ * A publisher's `zone_info_url` (D12 as amended 2026-12-08): a path under /api/ by D4h's rule (letters, digits,
+ * `_`, `-`, `/`; no empty segment; at most 200 characters). Anything else is no `zone_info_url`.
+ * @param {object} attributes
+ * @returns {?string}
+ */
+function zoneInfoUrlOf(attributes) {
+  return trackOf(attributes?.zone_info_url);
+}
+
+/**
+ * @param {*} key a `zones` key
+ * @returns {boolean} it can follow `zone_info_url` in a request path as it is, its slashes unencoded
+ */
+function askableKey(key) {
+  return typeof key === "string" && key.length <= 200 && KEY_PATH.test(key);
 }
 
 const LINE_TYPES = new Set(["LineString", "MultiLineString"]);
@@ -26786,10 +27169,15 @@ function isLine(g) {
  * (both backlog 363). A valid entry in the publisher's live `zone_info` for
  * that key is carried instead, whole, never merged with the file's; an entry
  * that is not valid leaves the file's in force (D12 as amended 2026-11-25).
+ * Without a live entry, a valid `zone_info_url` makes the zone carry `ask`,
+ * `{url, key}`: its text is asked on a click, and the file's `info` is not
+ * used (D12 as amended 2026-12-08: live `zone_info` > `zone_info_url` > the
+ * file's `info`). A key whose characters cannot follow the path is asked
+ * nothing and keeps the file's.
  * @param {object} attributes the publisher's attributes
  * @param {?object} shapes the file's `shapes`, or null before it arrives
  * @param {?object} [infos] the file's `info`, `{key: {title, text}}`, or null
- * @returns {{items: {kind: string, key: ?string, event: string, geometry: object, color: string, priority: number, line?: boolean, info?: object}[], missing: string[]}}
+ * @returns {{items: {kind: string, key: ?string, event: string, geometry: object, color: string, priority: number, line?: boolean, info?: object, ask?: {url: string, key: string}}[], missing: string[]}}
  */
 function buildDrawList(attributes, shapes, infos = null) {
   const items = [];
@@ -26797,6 +27185,8 @@ function buildDrawList(attributes, shapes, infos = null) {
   const styles = attributes?.styles;
   // Live click text per key (D12 as amended 2026-11-25): it wins over the file's `info` for that key.
   const live = isPlainObject$1(attributes?.zone_info) ? attributes.zone_info : null;
+  // Click text asked on a click (D12 as amended 2026-12-08): below a live entry, above the file's `info`.
+  const url = zoneInfoUrlOf(attributes);
   if (isPlainObject$1(shapes) && isPlainObject$1(attributes?.zones)) {
     for (const key of Object.keys(attributes.zones).sort()) {
       const event = attributes.zones[key];
@@ -26804,8 +27194,10 @@ function buildDrawList(attributes, shapes, infos = null) {
       const geometry = shapes[key];
       const line = isLine(geometry);
       if (!isArea(geometry) && !line) { missing.push(key); continue; }
-      const info = (live ? infoOf(live[key]) : null) ?? (isPlainObject$1(infos) ? infoOf(infos[key]) : null);
-      items.push({ kind: "zone", key, event, geometry, ...styleFor(event, styles), ...(line ? { line: true } : {}), ...(info ? { info } : {}) });
+      const liveInfo = live ? infoOf(live[key]) : null;
+      const ask = !liveInfo && url && askableKey(key) ? { url, key } : null;
+      const info = liveInfo ?? (ask ? null : (isPlainObject$1(infos) ? infoOf(infos[key]) : null));
+      items.push({ kind: "zone", key, event, geometry, ...styleFor(event, styles), ...(line ? { line: true } : {}), ...(info ? { info } : {}), ...(ask ? { ask } : {}) });
     }
   }
   const polygons = Array.isArray(attributes?.polygons) ? attributes.polygons : [];
@@ -26846,6 +27238,15 @@ function fillOpacities(items, style) {
 const files = new Map();
 /** Keys already warned about as missing from their file, for the life of the page. */
 const warnedKeys = new Set();
+/**
+ * Zone texts asked on a click (D12 as amended 2026-12-08), by `<zone_info_url>/<key>`: one request per key, kept
+ * ANSWER_MS from when it was answered. `info` is null for a 404, an error or a malformed answer; `at` is null while
+ * the request is out, so a second click waits for it instead of asking again. Memory only.
+ * @type {Map<string, {at: ?number, info: ?{title: string, text: string}, promise: Promise}>}
+ */
+const answers = new Map();
+/** Asked paths already warned about (no answer, or a malformed one), for the life of the page (card SSOT 51). */
+const warnedAsks = new Set();
 
 /**
  * Validate a parsed file (D12 rule 6).
@@ -26866,6 +27267,37 @@ function infosOf(json) {
   return isPlainObject$1(json) && isPlainObject$1(json.info) ? json.info : null;
 }
 
+/**
+ * A zone's event as a popup's title, checked as an `info` title is (trimmed, at most INFO_TITLE_MAX).
+ * @param {string} event
+ * @returns {{title: string, text: string}}
+ */
+function eventInfo(event) {
+  return infoOf({ title: event }) ?? { title: "", text: "" };
+}
+
+/**
+ * The request path for a zone asked on a click: `zone_info_url` without `/api/` (hass.callApi adds it), then the
+ * key as it is, its slashes NOT encoded (D12 as amended 2026-12-08).
+ * @param {{ask: {url: string, key: string}}} it
+ * @returns {string}
+ */
+function askPath(it) {
+  return `${apiPath(it.ask.url)}/${it.ask.key}`;
+}
+
+/**
+ * A zone's popup: the answer when there is one, its title falling back to the zone's event (an answer may carry
+ * text alone); else the event alone.
+ * @param {{event: string}} it
+ * @param {?{title: string, text: string}} answer
+ * @returns {string}
+ */
+function askedHtml(it, answer) {
+  if (!answer) return infoHtml(eventInfo(it.event));
+  return infoHtml({ title: answer.title || eventInfo(it.event).title, text: answer.text });
+}
+
 class ShapeLayersService {
   /**
    * @param {L.Map} map
@@ -26883,8 +27315,11 @@ class ShapeLayersService {
     this.fetch = deps.fetch ?? ((...a) => globalThis.fetch(...a));
     this.now = deps.now ?? (() => Date.now());
     this.area = deps.area ?? null;
-    /** Set by MapCard: opens the popup of a dot under a container point, returns whether it did (D19 rule 4). */
-    this.pointsFirst = deps.pointsFirst ?? null;
+    /**
+     * Set by MapCard: given a shape's click, lets a marker or a D19 dot under the pointer answer it, and returns
+     * whether one did. When one did, the shape stays shut (D12 as amended 2026-12-09; D19 rule 4 with it).
+     */
+    this.over = deps.over ?? null;
     this.hass = null;
     this.renderer = null;
     /** @type {Map<string, {group: object, url: ?string, state: ?object, fileStatus: ?string, drawn: number}>} */
@@ -27076,26 +27511,26 @@ class ShapeLayersService {
           style: () => ({ color: it.casing, weight: lineWeight + 2 * CASING_PX, opacity: lineOpacity, fill: false }),
         }));
       }
+      // Clickable: text of its own, or text asked on a click (D12 as amended 2026-12-08).
+      const clickable = !!(it.info || it.ask);
       // A clickable line is answered by a transparent band over it, LINE_HIT_PX wide (backlog 363): a 2 px
       // line is too thin to hit with a finger. The drawn line itself stays non-interactive.
-      const band = isLineItem && !!it.info;
+      const band = isLineItem && clickable;
       const layer = L$2.geoJSON(feature, {
-        interactive: !!it.info && !band,
+        interactive: clickable && !band,
         renderer,
         style: () => (isLineItem
           ? { color: it.color, weight: lineWeight, opacity: lineOpacity, fill: false }
           : {
-            color: it.color,
+            // An area is stroked in its event's `outline` when sent, else in its fill's colour (D12 as amended 2026-12-07).
+            color: it.outline ?? it.color,
             fillColor: it.color,
             weight: this.style.weight,
             opacity: this.style.opacity,
             fillOpacity: opacities[i],
           }),
       });
-      if (it.info && !band) {
-        layer.bindPopup(infoHtml(it.info), INFO_POPUP);
-        this._dotsFirst(layer);
-      }
+      if (clickable && !band) this._clickable(layer, it);
       p.group.addLayer(layer);
       if (band) {
         const hit = L$2.geoJSON(feature, {
@@ -27103,8 +27538,7 @@ class ShapeLayersService {
           renderer,
           style: () => ({ color: it.color, weight: Math.max(LINE_HIT_PX, lineWeight), opacity: 0, fill: false }),
         });
-        hit.bindPopup(infoHtml(it.info), INFO_POPUP);
-        this._dotsFirst(hit);
+        this._clickable(hit, it);
         p.group.addLayer(hit);
       }
     });
@@ -27112,18 +27546,103 @@ class ShapeLayersService {
   }
 
   /**
-   * A dot drawn over a clickable shape answers first (D19 rule 4 as amended 2026-11-24). Registered after the
-   * shape's own popup binding, so it runs after that popup opens; a dot's popup then replaces it (autoClose).
+   * Make a shape layer answer clicks (D12 as amended 2026-10-28, 2026-12-08 and 2026-12-09). Its popup is bound,
+   * so it carries the text and closes when the layer is redrawn or its box unticked, as before; but Leaflet's own
+   * open-on-click is taken off (Layer.bindPopup adds `click: _openPopup`), and this card's handler opens it only
+   * when nothing is drawn over the shape under the pointer.
    * @param {object} layer a clickable shape layer
+   * @param {object} it its item from buildDrawList: `info`, or `ask` with its `event` as the title until the answer
    */
-  _dotsFirst(layer) {
-    layer.on?.("click", (e) => {
+  _clickable(layer, it) {
+    layer.bindPopup(infoHtml(it.info ?? eventInfo(it.event)), INFO_POPUP);
+    layer.off?.("click", layer._openPopup, layer);
+    layer.on?.("click", (e) => this._click(layer, it, e));
+  }
+
+  /**
+   * A click on a clickable shape. Stopped first, as Leaflet's popup binding stopped it, so the map never also
+   * answers. Then a marker or a dot under the pointer answers alone, and the shape stays shut: no popup, no
+   * request (D12 as amended 2026-12-09). Otherwise the shape's popup opens at the click; a zone whose text is
+   * asked opens titled with its event and fills when the answer comes (D12 as amended 2026-12-08).
+   * @param {object} layer
+   * @param {object} it
+   * @param {object} e Leaflet's click: latlng, layerPoint, containerPoint
+   */
+  _click(layer, it, e) {
+    try { L$2.DomEvent?.stop?.(e); } catch { /* a test's plain object */ }
+    let taken = false;
+    try {
+      taken = Boolean(this.over?.(e));
+    } catch (err) {
+      Logger.error("[ShapeLayers] what is drawn over the shape could not be asked; the shape answers", err);
+    }
+    if (taken) return;
+    try {
+      // A zone asked on a click opens with its event as the title, or with the answer still kept for it: never
+      // with an older answer while a new one is asked.
+      if (it.ask) layer.setPopupContent?.(askedHtml(it, this._kept(it)));
+      layer.openPopup?.(e?.latlng);
+      if (it.ask) this._ask(layer, it);
+    } catch (err) {
+      Logger.error("[ShapeLayers] the shape's popup could not be opened", err);
+    }
+  }
+
+  /**
+   * @param {{ask: {url: string, key: string}}} it
+   * @returns {?{title: string, text: string}} the answer kept for this zone and still within ANSWER_MS, or null
+   */
+  _kept(it) {
+    const c = answers.get(askPath(it));
+    return c && c.at !== null && this.now() - c.at < ANSWER_MS ? c.info : null;
+  }
+
+  /**
+   * Ask a zone's text, `<zone_info_url>/<key>`, with the viewer's own sign-in (hass.callApi; the key's slashes
+   * are not encoded), or take the answer kept for it; then fill the popup if it is still open. Kept ANSWER_MS from
+   * the answer; a request already out is waited on, never repeated. A 404, an error or a malformed answer leaves
+   * the event's title alone, with one warning per path for the life of the page.
+   * @param {object} layer
+   * @param {{event: string, ask: {url: string, key: string}}} it
+   */
+  _ask(layer, it) {
+    const path = askPath(it);
+    let c = answers.get(path);
+    if (!c || (c.at !== null && this.now() - c.at >= ANSWER_MS)) {
+      const entry = { at: null, info: null, promise: null };
+      answers.set(path, entry);
+      let request;
       try {
-        this.pointsFirst?.(e?.containerPoint);
-      } catch (err) {
-        Logger.error("[ShapeLayers] a dot under the click could not be asked; the shape's popup stays", err);
+        request = Promise.resolve(this.hass.callApi("GET", path));
+      } catch (e) {
+        request = Promise.reject(e);
       }
+      entry.promise = request
+        .then((json) => {
+          entry.info = infoOf(json);
+          if (!entry.info) this._warnAsk(path, "the answer is not {title, text}");
+        }, (e) => {
+          this._warnAsk(path, e?.status_code ? `HTTP ${e.status_code}` : (e?.message ?? String(e)));
+        })
+        .then(() => { entry.at = this.now(); });
+      c = entry;
+    }
+    const kept = c;
+    kept.promise.then(() => {
+      if (!kept.info || this.disposed) return;
+      if (!(layer.isPopupOpen?.() ?? false)) return;
+      layer.setPopupContent?.(askedHtml(it, kept.info));
     });
+  }
+
+  /**
+   * @param {string} path
+   * @param {string} why
+   */
+  _warnAsk(path, why) {
+    if (warnedAsks.has(path)) return;
+    warnedAsks.add(path);
+    Logger.warn(`[ShapeLayers] no click text for ${path}: ${why}; the zone's event stays its title`);
   }
 
   /** @param {object} p */
@@ -27686,8 +28205,9 @@ class PointLayersService {
 
   /**
    * Opens the popup of the dot under a container point, the topmost publisher first. A clickable shape (D12) asks
-   * this on its own click, because the dots are drawn above the shapes and Leaflet stops a shape's click from
-   * reaching the map (Layer._openPopup: "prevent map click"). D19 rule 4 as amended 2026-11-24.
+   * this on its own click, because the dots are drawn above the shapes and a shape's click never reaches the map
+   * (the card stops it, as Leaflet's popup binding did). D19 rule 4 as amended 2026-11-24 and 2026-12-09: when a
+   * dot is there it answers INSTEAD of the shape (util/ClickOrder.js).
    * @param {?{x: number, y: number}} cp a container point
    * @returns {boolean} a dot was there and its popup opened
    */
@@ -27736,6 +28256,29 @@ class PointLayersService {
     this._listen(false);
     this.disposed = true;
   }
+}
+
+/**
+ * Who answers a click on a clickable shape (06_MAP_CONTRACT_OVERLAYS.md D12 as amended 2026-12-09, D19 rule 4 with
+ * it): anything drawn over the shape under the pointer, never the shape and it together.
+ *
+ * A marker drawn in the DOM is in a marker pane above every shape, so the browser itself sends it the click and the
+ * shape never sees it. A marker drawn on a canvas is not an element: the browser sends its click to the shape
+ * beneath, and only the card can tell it was there (CanvasMarkerLayer.topHit, the same test a click on the bare map
+ * uses). Measured 2026-12-09 on the look page: Chrome promotes it to its DOM marker on the mousemove before a click
+ * or a tap, so the click usually lands on the marker anyway; a click with no mousemove before it reached the shape
+ * alone. A D19 dot is drawn on a canvas above the shapes too (PointLayersRenderService.openAt).
+ *
+ * Markers are drawn above dots, so a marker answers first.
+ * @param {object} map the Leaflet map
+ * @param {?{layerPoint: object, containerPoint: object}} e the shape's click
+ * @param {?{openAt: Function}} points the card's PointLayersService
+ * @param {Function} [markerAt] for tests: answerAt
+ * @returns {boolean} something under the pointer answered, so the shape stays shut
+ */
+function answerOver(map, e, points, markerAt = answerAt) {
+  if (markerAt(map, e?.layerPoint)) return true;
+  return Boolean(points?.openAt?.(e?.containerPoint));
 }
 
 /**
@@ -35843,8 +36386,9 @@ class MapCard extends i {
     this.shapeLayersService = new ShapeLayersService(this.map, this._config.shapeLayers, this._config.shapeStyle, this.tileLayersService, { area: this._config.weatherArea });
     // Points on the map (D19): dots from a publisher's file, above the fills, below the markers.
     this.pointLayersService = new PointLayersService(this.map, this._config.pointLayers, this.tileLayersService, { area: this._config.weatherArea });
-    // A dot answers before a clickable shape under it: a shape's click never reaches the map (D19 rule 4).
-    this.shapeLayersService.pointsFirst = (cp) => this.pointLayersService?.openAt(cp) ?? false;
+    // A marker or a dot over a clickable shape answers its click alone; the shape stays shut (D12 as amended
+    // 2026-12-09, D19 rule 4 with it). A shape's click never reaches the map, so the shape asks.
+    this.shapeLayersService.over = (e) => answerOver(this.map, e, this.pointLayersService);
     // The weather radar overlay (D13): one layer, its own pane under the fills.
     this.radarOverlayService = new RadarOverlayService(this.map, this._config.weatherRadar, this.tileLayersService, { area: this._config.weatherArea });
     // Lightning (D14): its own pane right above the radar's.
@@ -36547,6 +37091,49 @@ class MapCard extends i {
         opacity: 0.75;
         margin-top: 2px;
         white-space: normal;
+      }
+      /* HoverBox: the box slides along the map's edge and its arrow stays on the marker. */
+      .leaflet-tooltip-top::before,
+      .leaflet-tooltip-bottom::before {
+        left: calc(50% + var(--ltmc-tip, 0px));
+      }
+      .leaflet-tooltip-left::before,
+      .leaflet-tooltip-right::before {
+        top: calc(50% + var(--ltmc-tip, 0px));
+      }
+      /* D4l: an aircraft's own click box, above its photo. */
+      .ltmc-aircraft {
+        width: 280px;
+        max-width: 100%;
+        margin-bottom: 8px;
+      }
+      .ltmc-aircraft .ltmc-title {
+        font-weight: bold;
+        font-size: 115%;
+        margin-bottom: 4px;
+      }
+      .ltmc-aircraft .ltmc-route {
+        margin-bottom: 6px;
+      }
+      .ltmc-aircraft .ltmc-route-source {
+        font-size: 85%;
+        opacity: 0.75;
+      }
+      .ltmc-aircraft table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      .ltmc-aircraft th {
+        font-weight: normal;
+        opacity: 0.7;
+        text-align: start;
+        white-space: nowrap;
+        padding: 1px 10px 1px 0;
+        vertical-align: top;
+      }
+      .ltmc-aircraft td {
+        padding: 1px 0;
+        width: 100%;
       }
       .ltmc-extras {
         width: 280px;
