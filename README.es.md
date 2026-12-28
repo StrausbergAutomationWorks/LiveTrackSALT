@@ -7,9 +7,7 @@ SALT pone en tu mapa de Home Assistant los aviones que se usan en el control
 migratorio, dondequiera que vuelen: los aviones de ICE, de CBP y de otras
 agencias federales, los aviones de línea que hacen vuelos chárter para ICE
 Air, y los de agencias estatales y locales con un papel documentado en ese
-trabajo. También dibuja cada avión de una zona que elijas y, con una clave
-gratuita, los buques de la Guardia Costera que se usan en el trabajo
-migratorio, allí donde se hace ese trabajo.
+trabajo. También dibuja cada avión de una zona que elijas.
 
 > **Live Track SALT es un módulo de Live Track**, una familia de
 > integraciones de Home Assistant que dibujan todo lo que se mueve, y el tiempo
@@ -19,17 +17,16 @@ migratorio, allí donde se hace ese trabajo.
 
 > **Sigue creciendo, y las ideas son bienvenidas.** Live Track SALT cubre hoy
 > los aviones de la lista dondequiera que los oigan los receptores de los
-> voluntarios, y los buques de la lista en cuatro zonas de agua, y estamos
-> añadiendo más fuentes de datos. ¿Falta el tuyo?
+> voluntarios, y estamos añadiendo más fuentes de datos. ¿Falta el tuyo?
 > [Sugiérelo](#ayúdanos-a-hacerlo-crecer), o añádelo tú mismo: te ayudaremos a
 > hacerlo.
 
-**Estado: 0.1.12, publicada.** En el catálogo del Marketplace ([instálalo más
+**Estado: 0.2.0, publicada.** En el catálogo del Marketplace ([instálalo más
 abajo](#instalarlo-paso-a-paso)).
 
 Obra original de StrausbergAutomationWorks. Sin relación con adsb.fi, adsb.lol,
-adsbdb, Open Waters AIS, AISHub, la Federal Aviation Administration (Estados Unidos),
-ADS-B Radar, Planespotters.net, Wikidata, Wikimedia Commons, ninguna agencia del
+adsbdb, la Federal Aviation Administration (Estados Unidos),
+ADS-B Radar, Planespotters.net, ninguna agencia del
 gobierno, ninguna aerolínea ni ningún operador de aviones, ni respaldado por
 ellos.
 
@@ -84,7 +81,6 @@ que haya dentro.
 | **Cada avión de tu zona de interés**: cada uno dibujado como su propio tipo y girado hacia donde vuela | tu zona de interés | adsb.fi, o adsb.lol |
 | **Rutas de vuelo**: de dónde viene el vuelo y adónde va, con los nombres de los dos aeropuertos y una hora de llegada estimada | todos los aviones que dibuja Live Track SALT, cuando adsbdb conoce el vuelo y su respuesta encaja con el lugar donde está el avión | adsbdb ([más](#rutas-de-vuelo)) |
 | **Fotos**: una foto del avión, con el nombre del fotógrafo, al señalarlo | cada avión del que Planespotters.net tiene foto | Planespotters.net ([más](#fotos)) |
-| **Buques de la Guardia Costera de la lista**: los buques de la lista pública EnforcementVessels, dentro de cuatro zonas de agua donde se hace trabajo migratorio, cada uno con su foto cuando Wikimedia Commons tiene una ([más](#fotos)) | cuatro zonas de agua | Open Waters AIS, la lista EnforcementVessels |
 
 ### Activado con tu propia clave o cuenta gratuita
 
@@ -105,9 +101,7 @@ dibujan dondequiera que vuelen, también en vuelos a otros países.
 | Región | Qué obtienes | De dónde | Necesita |
 |---|---|---|---|
 | **Todo el mundo** | los aviones de la lista, y cada avión de tu zona de interés, donde voluntarios mantienen receptores: densos sobre Norteamérica y Europa, más escasos en otros lugares, y pocos o ninguno lejos en el mar | adsb.fi, adsb.lol | nada |
-| **Norteamérica**: el Caribe | buques de la Guardia Costera de la lista alrededor de Puerto Rico (Estados Unidos) y en el Canal de la Mona, en el Paso de los Vientos entre Cuba y Haití, y en el Estrecho de Florida, las Bahamas y el Canal de Yucatán | Open Waters AIS, la lista EnforcementVessels | nada |
 | **Norteamérica**: Estados Unidos | aviones de las fuerzas federales del orden del registro de la FAA, y nombres de propietarios de aviones matriculados en los Estados Unidos | el registro de aeronaves de la FAA | nada |
-| **Norteamérica**: Estados Unidos | buques de la Guardia Costera de la lista frente al sur de California | Open Waters AIS, la lista EnforcementVessels | nada |
 
 ¿No está en la lista? [Dínoslo](#ayúdanos-a-hacerlo-crecer). Donde alguien
 publique los datos abiertamente, estudiaremos añadirlos.
@@ -115,13 +109,6 @@ publique los datos abiertamente, estudiaremos añadirlos.
 ⚠ **La cobertura es buena donde hay receptores, y no existe donde no los
 hay.** Un avión solo aparece si el receptor de un voluntario lo oye, o si
 varios receptores juntos pueden localizarlo.
-
-⚠ **Buques: aisstream.io, la fuente hasta diciembre de 2026, no oyó ningún buque
-en el Canal de la Mona ni en el Paso de los Vientos** cuando lo medimos en
-octubre de 2026, y Open Waters AIS todavía no se ha medido allí, así que puede
-que los buques de la lista no aparezcan allí. Fuera de las cuatro zonas, un
-buque de la lista hace trabajo normal de la Guardia Costera: se cuenta, pero no
-se dibuja.
 
 ---
 
@@ -140,7 +127,7 @@ así que instalar otra no añade peticiones a una fuente que otra ya lee.
 | [Live Track Ships](https://github.com/StrausbergAutomationWorks/LiveTrackShips) | buques y barcos por AIS, cerca de ti o en cualquier lugar | publicado |
 | [Live Track Commuter Rail](https://github.com/StrausbergAutomationWorks/LiveTrackCommuterRail) | trenes de cercanías en Norteamérica, Europa y Australia | publicado |
 | [Live Track Intercity Rail](https://github.com/StrausbergAutomationWorks/LiveTrackIntercityRail) | trenes interurbanos y de larga distancia en Norteamérica, Europa y Australia | publicado |
-| **Live Track SALT** | aviones y buques de inmigración y de las fuerzas federales del orden, a partir de listas públicas (este módulo) | publicado |
+| **Live Track SALT** | aviones de inmigración y de las fuerzas federales del orden, a partir de listas públicas (este módulo) | publicado |
 | [Live Track Weather](https://github.com/StrausbergAutomationWorks/LiveTrackWeather) | tiempo, tormentas y riesgos naturales | publicado |
 | [Live Track Internet](https://github.com/StrausbergAutomationWorks/LiveTrackInternet) | cortes de internet, cables submarinos y enlaces terrestres | publicado |
 | Live Track Stations | paneles de salidas y avisos de "hora de salir" para cada estación | previsto |
@@ -246,7 +233,6 @@ Configurar** (el engranaje). Cada opción, en palabras sencillas:
 | **Radius of the focus area (km)** | hasta qué distancia del centro se muestra cada avión, de 1 a 463 km (0,6 a 288 millas) | 56 km (35 millas) |
 | **Most aircraft shown in the focus area (listed aircraft are always shown)** | un límite de seguridad, de 1 a 1000; cuando hay más aviones en la zona de interés, se conservan los más cercanos. Los aviones de la lista y los de las fuerzas federales del orden se conservan siempre | 250 |
 | **Show listed aircraft outside the focus area** | desactivado, limita también los aviones de la lista a la zona de interés | activado |
-| **Open Waters token, for listed vessels (optional; a free one is made for you)** | tu propio token de Open Waters, si tienes uno; vacío usa el gratuito creado para esta instalación ([más](#open-waters-ais-buques-de-la-guardia-costera-de-la-lista-cuatro-zonas-de-agua)) | vacío |
 | **adsb.lol API key (optional; your own, sent only to adsb.lol, which is asked while adsb.fi is failing)** | tu propia clave para adsb.lol ([cómo conseguir una](#claves-gratuitas-que-activan-más-paso-a-paso)) | vacío |
 
 Vacía un campo de clave para dejar de usar esa clave.
@@ -258,23 +244,6 @@ Vacía un campo de clave para dejar de usar esa clave.
 Solo la de adsb.lol es una clave que consigues tú. Es gratuita y personal: cada
 persona que instala Live Track SALT obtiene la suya. Pégala en **Configuración →
 Dispositivos y servicios → Live Track SALT → Configurar**, y elige **Enviar**.
-
-### Open Waters AIS (buques de la Guardia Costera de la lista, cuatro zonas de agua)
-
-No hay nada que conseguir. La primera vez que se sigue la lista de buques, Live
-Track SALT pide a Open Waters un token personal gratuito para esta instalación y
-lo guarda en la entrada. No necesita cuenta ni correo electrónico, y no caduca.
-Si tienes un token propio (de <https://openwaters.io/ais/token/>), pégalo en
-**Open Waters token, for listed vessels (optional; a free one is made for
-you)**.
-
-⚠ Un token personal sigue como mucho 50 buques; la lista tenía 41 el 19 de
-noviembre de 2026. Live Track SALT tiene su propio token, aparte de Live Track
-Ships, así que los dos nunca comparten ese límite.
-
-⚠ **aisstream.io se acaba.** Cerró las altas nuevas a finales de 2026 y deja de
-funcionar el 31 de diciembre de 2026. Una clave puesta aquí antes se descarta al
-actualizar a la 0.1.7; no hay que hacer nada.
 
 ### adsb.lol (más peticiones a la segunda fuente, todo el mundo)
 
@@ -311,10 +280,21 @@ El mapa es [LiveTrackMapCard](https://github.com/StrausbergAutomationWorks/LiveT
 la tarjeta en la que dibuja cada módulo de Live Track. **Se instala con Live
 Track SALT**: nada que descargar, nada que copiar, ningún recurso que añadir.
 
-1. Abre un panel de control, elige el lápiz (**Editar panel de control**) y
-   luego **Añadir tarjeta**.
-2. Baja hasta el final y elige **Manual**.
-3. Pega esto, y elige **Guardar**:
+1. Abre **Configuración → Paneles de control** y elige **Añadir panel de
+   control**.
+2. En **Paneles de control de la comunidad**, elige **Live Track** y luego
+   **Crear**.
+
+Eso es todo. El mapa se abre en tu casa cuando hay un avión cerca. **El botón
+que hay debajo de los de zoom muestra todos los aviones a la vez**, estén donde
+estén volando los de la lista. Los otros módulos de Live Track aparecen solos en
+el mismo mapa; la segunda pestaña tiene casillas para los módulos que las usan,
+como Live Track Ships. Si **Live Track** no está en la lista, vuelve a cargar la
+página.
+
+**En un panel que ya tienes:** elige el lápiz (**Editar panel de control**),
+luego **Añadir tarjeta** y luego **Live Track Map Card**. O elige allí
+**Manual** y pega esto:
 
 ```yaml
 type: custom:live-track-map-card
@@ -323,12 +303,6 @@ entity_filter:
     - domain: geo_location
       attributes:
         source: live_track_salt
-      options:
-        display: attribute
-        attribute: marker_label
-        position_transition: auto
-  exclude:
-    - state: unavailable
 ```
 
 Los otros módulos de Live Track van en `entity_filter` del mismo modo: una
@@ -337,11 +311,10 @@ regla `- domain: geo_location` más por cada fuente.
 **En el mapa:**
 
 * Cada avión se dibuja como su propio tipo, girado hacia donde vuela, y se
-  mueve con suavidad entre las posiciones que comunica. Cada buque de la lista
-  se dibuja como un casco, girado hacia su rumbo.
-* La etiqueta de un avión de la lista es su agencia (`CBP`, `ICE`). Un chárter
-  de ICE Air dice `ICE Air Charter?`, una detección `Detected, unconfirmed`.
-  Los demás aviones muestran su indicativo, su operador o su tipo.
+  mueve con suavidad entre las posiciones que comunica.
+* Señala un avión de la lista y su etiqueta dice su agencia (`CBP`, `ICE`). Un
+  chárter de ICE Air dice `ICE Air Charter?`, una detección `Detected,
+  unconfirmed`. Los demás aviones muestran su indicativo, su operador o su tipo.
 * **Señala** un marcador para ver quién lo opera, qué dice la lista de él, la
   ruta cuando adsbdb la conoce, y su foto cuando la hay. **Haz clic** en él para ver todos sus detalles y una
   foto más grande, enlazada con su página ([Fotos](#fotos)).
@@ -377,8 +350,7 @@ en **Configuración → Paneles de control → Recursos** y reinicia Home Assist
 Si borras el archivo de tu copia, elimina también su fila: mientras quede una
 fila cuyo archivo ya no existe, el módulo no añade ninguna fila propia.
 Cualquier otra tarjeta de mapa que muestre entidades
-`geo_location` muestra también los aviones y los buques, como marcadores
-simples.
+`geo_location` muestra también los aviones, como marcadores simples.
 
 ---
 
@@ -387,22 +359,21 @@ simples.
 Todo es una entidad normal de Home Assistant, así que el editor de
 automatizaciones funciona con ello, sin código.
 
-**Una notificación en el teléfono cuando un buque de la Guardia Costera de la
-lista está en una de las cuatro zonas de agua**:
+**Una notificación en el teléfono cuando un avión de la lista está en el mapa**:
 
 1. **Configuración → Automatizaciones y escenas → Crear automatización → Crear
    nueva automatización**.
 2. **Cuando**: **Añadir disparador**, escribe `numérico` en el cuadro de
    búsqueda y elige **El estado numérico cruzó el umbral**. Elige la
-   **Entidad** **Live Track SALT aircraft shown**, el **Atributo** **Vessels
-   shown** (`vessels_shown`), y en **Por encima de**, **Número fijo**, escribe
+   **Entidad** **Live Track SALT aircraft shown**, el **Atributo** **Listed
+   shown** (`listed_shown`), y en **Por encima de**, **Número fijo**, escribe
    `0`.
 3. **Entonces hacer**: **Añadir acción**, busca la acción de notificación de
    tu teléfono (lleva el nombre de tu teléfono), y escribe un mensaje, por
    ejemplo:
 
    ```text
-   Hay un buque de la Guardia Costera de la lista en el mapa
+   Hay un avión de la lista en el aire
    ```
 
 4. **Guardar**.
@@ -413,8 +384,7 @@ outside the focus area** desactivada y el atributo `listed_shown` por encima
 de 0; un contador en el panel de control de los aviones de la lista que están
 en el aire, a partir de `listed_shown`; un mensaje cuando Live Track SALT
 propone un nuevo avión de ICE Air para la lista, cuando cambia el atributo
-`proposed_for_list`; una notificación cuando aparece un buque frente al sur de
-California, a partir de `vessels_shown`.
+`proposed_for_list`.
 
 ---
 
@@ -522,28 +492,32 @@ La hora de llegada es una estimación, no un horario: la distancia que queda en
 línea recta, a la velocidad del avión. Con Live Track Aircraft instalado, los dos
 comparten las respuestas y un solo límite de peticiones.
 
-### Buques de la Guardia Costera de la lista
+### Buques de la Guardia Costera de la lista: usa Live Track Ships
 
+Live Track SALT siguió estos buques hasta la versión 0.1.12. Desde la 0.2.0
+sigue solo aviones, y [Live Track Ships](https://github.com/StrausbergAutomationWorks/LiveTrackShips)
+dibuja los buques: cualquier buque de la Guardia Costera de la lista pública
 [EnforcementVessels](https://github.com/StrausbergAutomationWorks/EnforcementVessels)
-es una lista pública de buques de la Guardia Costera nombrados en el trabajo
-migratorio, publicada por StrausbergAutomationWorks, cada uno con su fuente,
-junto con las cuatro zonas de agua donde se hace ese trabajo. El 19 de
-noviembre de 2026 tenía 41 buques.
+se marca con el brillo rojo y azul dondequiera que navegue dentro de tus zonas.
+Los dos dibujan en el mismo mapa.
 
-Live Track SALT sigue esos buques por sus números MMSI. Un buque de la lista
-solo se dibuja dentro de una de las cuatro zonas, en verde militar con el brillo
-rojo y azul, con su agencia en la etiqueta. Al señalarlo se muestra su nombre,
-por ejemplo `USCGC Benjamin Bottoms (WPC 1132) · USCG`. Un buque que no se oye
-durante 30 minutos se quita.
+Para ver las aguas que nombra la lista, añade estas en Live Track Ships, en
+**Unas aguas conocidas**: *Estrecho de Florida y Bahamas*, *Canal de Yucatán y
+oeste de Cuba*, *Puerto Rico y Canal de la Mona*, *Paso de los Vientos* y *Sur
+de California*. ⚠ El 27 de diciembre de 2026 Open Waters AIS no oía ningún buque
+en el Paso de los Vientos, y pocos alrededor de Puerto Rico.
 
-**Con Live Track Ships instalado**, Live Track Ships dibuja él mismo un buque
-de la lista, con el mismo aspecto, y Live Track SALT se lo deja a Ships: un
-buque, un marcador.
+**Por qué cambió.** Live Track SALT pedía a Open Waters AIS los buques de la
+lista por su número. Desde el 27 de diciembre de 2026 Open Waters registra lo
+que pide cada usuario, y lo guarda 90 días junto a una dirección de Internet
+abreviada y un código que puede relacionar con la completa. Esa lista de números
+señalaba por sí sola a un usuario de Live Track SALT. Live Track Ships pide zonas
+de agua, como cualquiera que mire los barcos de allí. Esas zonas también quedan
+registradas.
 
-⚠ Los buques comunican su posición por AIS solo donde un receptor los oye.
-Cuando lo medimos, a las 01:25 hora central (Estados Unidos) del 19 de
-noviembre de 2026, se oían cuatro buques de la lista, todos fuera de las cuatro
-zonas, y no se dibujó ninguno.
+Lo que ya envió una versión anterior sigue en ese registro hasta que pasen los
+90 días. La actualización borra el token de Open Waters guardado en esta
+integración.
 
 ### Fotos
 
@@ -559,18 +533,8 @@ horas, solo en memoria, así que un reinicio la olvida. El navegador que muestra
 el mapa carga la imagen directamente de Planespotters.net. Home Assistant no
 descarga, guarda ni reenvía ninguna imagen.
 
-**Buques de la Guardia Costera de la lista.** Un buque de la lista muestra una
-foto de [Wikimedia Commons](https://commons.wikimedia.org) cuando
-[Wikidata](https://www.wikidata.org) tiene una para él, con el nombre del autor
-y la licencia. Se busca por el número IMO del buque y, si así no se encuentra
-nada, por su número MMSI. El 21 de noviembre de 2026, 29 de los 41 buques de la
-lista tenían una. Una foto encontrada se guarda 30 días y un "sin foto" 14, en
-la carpeta `.storage` de Home Assistant. El navegador carga la imagen desde
-Wikimedia.
-
-⚠ Una foto muestra el avión o el buque como lo vio el fotógrafo, quizá con
-otra pintura, otro operador u otro nombre. No todos los aviones ni todos los
-buques tienen foto.
+⚠ Una foto muestra el avión como lo vio el fotógrafo, quizá con otra pintura u
+otro operador. No todos los aviones tienen foto.
 
 ⚠ No se busca foto para un avión que vuela con una dirección temporal por
 privacidad (el programa Privacy ICAO Address de la FAA, Estados Unidos), porque
@@ -581,8 +545,7 @@ hexadecimal real.
 
 Cada avión con código hexadecimal lleva `marker_photo_lookup`: la dirección en
 tu Home Assistant donde el mapa pide su foto. Solo alguien que haya iniciado
-sesión en tu Home Assistant puede usarla. Un buque con foto la lleva en
-`marker_photo`. El registrador no guarda ninguno de los dos. Las fotos son obra
+sesión en tu Home Assistant puede usarla. El registrador no lo guarda. Las fotos son obra
 de sus fotógrafos: consulta [Créditos y licencias](#créditos-y-licencias).
 
 ---
@@ -593,7 +556,6 @@ de sus fotógrafos: consulta [Créditos y licencias](#créditos-y-licencias).
 |---|---|
 | `sensor.live_track_salt_aircraft_shown` | **Live Track SALT aircraft shown**: cuántos aviones hay ahora en el mapa, los de la lista y los de tu zona de interés juntos |
 | `geo_location.salt_aircraft_…` | una por avión, con el nombre de su código hexadecimal (`geo_location.salt_aircraft_a1b2c3`); viene y se va con el avión |
-| `geo_location.salt_vessel_…` | una por buque de la lista dentro de una de las cuatro zonas, con el nombre de su MMSI (`geo_location.salt_vessel_338926432`); viene y se va con el buque |
 
 Cada marcador lleva `source: live_track_salt`, y su estado es su distancia al
 centro de tu zona de interés en kilómetros.
@@ -602,9 +564,7 @@ Los atributos del sensor dicen lo que pasa: `listed_shown` (aviones de la
 lista en el mapa), `outside_radius` (aviones dibujados fuera de tu zona de
 interés), `claimed_elsewhere` (aviones que dibuja Live Track Aircraft en su
 lugar), `federal_registrants`, `detected_by_callsign`, `proposed_for_list`,
-`vessels_shown`, `vessels_outside_theatres` (buques de la lista oídos fuera de
-las cuatro zonas), `vessels_claimed_elsewhere` (buques de la lista que dibuja
-Live Track Ships en su lugar), `vessel_list`, `vessel_feed`, `circle_status`
+`circle_status`
 (la última respuesta para tu zona de interés: `ok`, o qué falló),
 `hex_status`, `source_backoff`, `adsblol_key`, `list`, `radius_km`,
 `max_aircraft` y `nationwide`.
@@ -613,8 +573,8 @@ Live Track Ships en su lugar), `vessel_list`, `vessel_feed`, `circle_status`
 vienen y se van por miles, y una fila del registro para cada uno haría que
 Home Assistant arrancara más despacio sin ningún beneficio. Por eso no se
 pueden renombrar, ocultar ni asignar a un área en la interfaz. Sus
-identificadores de entidad vienen igualmente del código hexadecimal o del
-MMSI, así que el mismo avión o buque recibe siempre el mismo identificador. El
+identificadores de entidad vienen igualmente del código hexadecimal, así
+que el mismo avión recibe siempre el mismo identificador. El
 sensor tiene identificador único y se puede renombrar.
 
 ⚠ **Tu base de datos.** El registrador de Home Assistant guarda una fila nueva
@@ -629,11 +589,10 @@ recorder:
   exclude:
     entity_globs:
       - geo_location.salt_aircraft_*
-      - geo_location.salt_vessel_*
 ```
 
-Si tu `configuration.yaml` ya tiene una sección `recorder:`, añade solo los
-dos patrones, bajo `exclude:` y `entity_globs:`. Una tarjeta de mapa
+Si tu `configuration.yaml` ya tiene una sección `recorder:`, añade solo el
+patrón, bajo `exclude:` y `entity_globs:`. Una tarjeta de mapa
 configurada para dibujar el historial no tendrá entonces rastro que dibujar.
 El sensor cuesta poco: sus atributos toman pocos valores, así que el
 registrador los guarda una vez.
@@ -649,18 +608,21 @@ para dejar de enviar tu casa, aleja el centro de ella (**Configurar** → **Cent
 of the focus area**) o borra la entrada. Cuando tu zona de interés está entera
 dentro de la zona de Live Track Aircraft, no se envía nada para ella. La
 petición de cada minuto solo lleva los códigos hexadecimales de los aviones que
-se vigilan. Open Waters AIS recibe los números MMSI de la lista de buques y, una
-vez, para crear el token gratuito, una clave pública generada en tu Home
-Assistant, sin nombre ni correo electrónico: nada sobre dónde estás. Tu clave de
+se vigilan. Tu clave de
 adsb.lol solo va a adsb.lol. Los indicativos de los aviones del mapa
 se envían a adsbdb, una vez cada uno. Cuando alguien señala un avión en el mapa, su
 código hexadecimal se envía a Planespotters.net, como mucho una vez cada 12
 horas por avión, y el navegador que muestra el mapa carga la foto desde allí.
-Los números IMO y MMSI de los buques de la lista se envían a Wikidata y los
-nombres de sus archivos de foto a Wikimedia Commons, y el navegador carga esas
-fotos desde Wikimedia. Todavía no hay ninguna opción para impedirlo. No se envía
+Todavía no hay ninguna opción para impedirlo. No se envía
 nada más sobre ti a ninguna parte. Cada servicio ve tu dirección de Internet,
 como cualquier sitio web.
+
+⚠ **Estos servicios pueden saber que usas Live Track SALT.** Las peticiones de
+tu zona de interés nombran esta integración, y la lista de aviones vigilados es
+la misma para todos los que la usan. No encontramos ninguna declaración
+publicada de adsb.fi sobre qué registra ni cuánto tiempo lo guarda (27 de
+diciembre de 2026), así que da por hecho que tus peticiones quedan registradas
+junto a tu dirección de Internet.
 
 **Cuánto.** Tamaños medidos el 19 de noviembre de 2026 a las 01:25 hora
 central (Estados Unidos). ⚠ Es de noche en Norteamérica, cuando vuelan muchos
@@ -670,12 +632,9 @@ menos aviones.
 |---|---|---|---|
 | adsb.fi | cada avión de tu zona de interés, cada 15 segundos; una petición por minuto para todos los aviones vigilados juntos (los de la lista, los de las fuerzas federales del orden del registro de la FAA y las detecciones) | zona de interés de 56 km (35 millas): 0,7 KB (1 avión); de 463 km (288 millas) sobre Texas: 18,9 KB (37 aviones), y 307 KB (535 aviones) de día, el 1 de noviembre de 2026 a las 14:01; la petición de cada minuto para los 416 aviones de la lista: 3,6 KB (6 en el aire) | pregunta a adsb.lol en su lugar. Una fuente que rechaza con HTTP 429 se salta durante el tiempo que pide, hasta 15 minutos; tras dos fallos de otro tipo seguidos, durante 1 minuto, que se dobla hasta 10 minutos. Una zona de interés que falla conserva su última respuesta durante tres actualizaciones |
 | adsb.lol | las mismas peticiones, solo mientras adsb.fi no responde; la zona de interés como mucho cada 30 segundos | zona de interés de 463 km sobre Texas: 18,3 KB | lo mismo |
-| Open Waters AIS | una conexión, siempre abierta; primero envía las últimas posiciones conocidas de los buques de la lista, y luego cada uno a medida que comunica su posición | todavía sin medir | se vuelve a conectar tras una pausa de 2 segundos, que se dobla hasta 5 minutos |
 | Planespotters.net | una petición por la foto de un avión la primera vez que alguien lo señala, y luego ninguna para ese avión durante 12 horas. Las respuestas se guardan solo en memoria. El navegador que muestra el mapa carga la foto por sí mismo | 407 bytes con foto, 13 bytes sin ella (dos aviones, 21 de noviembre de 2026) | tras un HTTP 429, no se pide ninguna foto durante el tiempo que pida Planespotters.net, o durante 10 minutos; tras un HTTP 403, durante un día |
 | adsbdb | una petición por cada indicativo nuevo, con al menos 1 segundo entre ellas y como mucho 200 por hora; una respuesta se guarda 30 días, un "desconocido" 24 horas. Las respuestas se guardan solo en memoria | unos 640 bytes | no se vuelve a preguntar durante 15 minutos; tras un HTTP 429 todas las peticiones paran 15 minutos |
-| Wikidata y Wikimedia Commons | solo para los buques de la lista: hasta tres peticiones por cada 20 buques, como mucho una ronda cada 10 segundos; una foto encontrada se vuelve a pedir a los 30 días, un "sin foto" a los 14 | 126 KB por 20 buques, en tres respuestas de 0,8 KB, 94 KB y 31 KB; 15 fotos encontradas (21 de noviembre de 2026) | se vuelve a pedir un minuto después |
 | EnforcementAircraft, desde GitHub | un archivo de sumas de comprobación cada 6 horas; la lista en sí solo si ha cambiado | sumas de comprobación 91 bytes; lista 292 KB | se reintenta en la siguiente comprobación de cada hora; tu copia sigue en uso |
-| EnforcementVessels, desde GitHub | un archivo de sumas de comprobación cada 6 horas; la lista en sí solo si ha cambiado | sumas de comprobación 90 bytes; lista 90 KB | lo mismo |
 | Registro de aeronaves de la FAA (Estados Unidos) | se comprueba una vez al día; se descarga de `registry.faa.gov` cuando tu copia tiene 7 días | 73,1 MB | se reintenta al día siguiente; tu copia sigue en uso |
 
 Los archivos descargados se comparten con otros módulos de Live Track, así que
@@ -770,15 +729,8 @@ o [tradúcelo con nuestra ayuda](#añadirlo-tú-mismo-con-nuestra-ayuda).
   Al instalar esta integración usas adsb.lol, y sus condiciones se aplican a
   ti. Las dos redes las mantienen voluntarios: si puedes, apóyalas aportando
   los datos de un receptor.
-* **Open Waters AIS** (<https://openwaters.io/ais/>): posiciones de buques,
-  gratuitas para uso personal. Cada buque lleva el crédito de la red que lo oyó
-  (AISHub, receptores voluntarios y otras).
 * **EnforcementAircraft** ([StrausbergAutomationWorks](https://github.com/StrausbergAutomationWorks/EnforcementAircraft)):
   la lista de aviones que se usan en el control migratorio, bajo la
-  [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
-* **EnforcementVessels** ([StrausbergAutomationWorks](https://github.com/StrausbergAutomationWorks/EnforcementVessels)):
-  la lista de buques de la Guardia Costera nombrados en el trabajo migratorio,
-  y las cuatro zonas de agua, bajo la
   [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 * **El registro de aeronaves de la FAA** (Federal Aviation Administration,
   Estados Unidos): propietarios de aviones matriculados en los Estados Unidos,
@@ -791,8 +743,6 @@ o [tradúcelo con nuestra ayuda](#añadirlo-tú-mismo-con-nuestra-ayuda).
   los donó a ADS-B Radar, así que también se rigen por sus condiciones. El
   anillo discontinuo que se dibuja sobre una detección es propio de esta
   integración. Los detalles están en [ATTRIBUTION.md](ATTRIBUTION.md).
-* **El icono de los buques** es el casco de Live Track Ships, dibujado para
-  StrausbergAutomationWorks, bajo la licencia MIT.
 * **adsbdb** (<https://www.adsbdb.com>): las rutas de vuelo.
   Sus datos de rutas son obra de David Taylor (Edimburgo) y Jim Mason (Glasgow),
   y no se pueden copiar ni volver a publicar sin permiso, así que las respuestas
@@ -805,11 +755,6 @@ o [tradúcelo con nuestra ayuda](#añadirlo-tú-mismo-con-nuestra-ayuda).
   ninguna foto en este repositorio, y Home Assistant no descarga, guarda ni
   reenvía ninguna imagen. Al instalar esta integración usas Planespotters.net,
   y sus condiciones se aplican a ti.
-* **Wikidata** (<https://www.wikidata.org>) y **Wikimedia Commons**
-  (<https://commons.wikimedia.org>): las fotos de los buques y los datos que
-  permiten encontrarlas. Cada foto se muestra con su autor y su licencia, tal
-  como los da Commons, y enlaza con su página allí. Los datos de Wikidata están
-  bajo [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 * **La tarjeta de mapa** es [LiveTrackMapCard](https://github.com/StrausbergAutomationWorks/LiveTrackMapCard),
   MIT, una copia de [ha-map-card](https://github.com/nathan-gs/ha-map-card) de
   nathan-gs, MIT. Sus teselas de mapa y sus créditos están en su README.
@@ -820,8 +765,8 @@ Ninguna de estas organizaciones ha creado ni respaldado esta integración.
 
 **Para desarrolladores:** las entidades siguen el contrato de mapa común de Live
 Track, así que cada módulo aparece en un solo mapa; los lectores de las listas,
-los iconos de aviones, la petición de aviones compartida, la conexión compartida
-con Open Waters AIS y la búsqueda de fotos están en la biblioteca
+los iconos de aviones, la petición de aviones compartida y la búsqueda de fotos
+están en la biblioteca
 [saw-livetrack](https://pypi.org/project/saw-livetrack/). Las pruebas se
 ejecutan con `python -m unittest discover -s tests`, con `saw-livetrack`
 instalado.
@@ -832,11 +777,10 @@ instalado.
 
 Home Assistant control migratorio · ICE · ICE Air · vuelos de deportación · CBP
 · DHS · Guardia Costera · aviones de inmigración · aviones de ICE · inmigración
-· ADS-B · mapa ADS-B · AIS · seguimiento de vuelos · radar de aviones ·
+· ADS-B · mapa ADS-B · seguimiento de vuelos · radar de aviones ·
 immigration enforcement · deportation flights · Coast Guard · adsb.fi · adsb.lol
-· adsbdb · Open Waters AIS · EnforcementAircraft · EnforcementVessels · registro de la
-FAA · ADS-B Radar · Planespotters.net · fotos de aviones · Wikidata · Wikimedia
-Commons · geo_location · tarjeta de mapa · Lovelace · HACS · Marketplace · Live
+· adsbdb · EnforcementAircraft · registro de la
+FAA · ADS-B Radar · Planespotters.net · fotos de aviones · geo_location · tarjeta de mapa · Lovelace · HACS · Marketplace · Live
 Track · LiveTrack · StrausbergAutomationWorks
 
 ---

@@ -25,21 +25,13 @@ USER_AGENT = ("LiveTrackSALT/0.1 "
 
 # The consumer name this integration registers in the shared poll (saw_livetrack.adsb_poll).
 CONSUMER = DOMAIN
-# ! ENFORCEMENT VESSELS (backlog 315, 2026-10-30; moved to Open Waters AIS by backlog 371, 2026-12-06): the consumer
-# on the instance's shared Open Waters client (saw_livetrack.openwaters), its VESSELS connection, on SALT's own token
-# (ow_token.py). aisstream.io stops on 31 December 2026; its key's name stays only so the migration can drop it.
-VESSEL_CONSUMER = DOMAIN + ":vessels"
-CONF_AISSTREAM_KEY = "aisstream_api_key"
-CONF_OW_TOKEN = "openwaters_token"              # the user's own (optional)
-CONF_OW_MINTED = "openwaters_minted_token"      # made once for this install; entry.data only
-CONF_OW_SEED = "openwaters_key_seed"            # the key it was made for; entry.data only
+# What earlier versions kept for the listed vessels, which are Live Track Ships' since 0.2.0: aisstream.io's key, the
+# user's own Open Waters token, the one made for the install and the key it was made for. Names only, so the migration
+# can drop them (__init__.async_migrate_entry).
+RETIRED_KEYS = frozenset({"aisstream_api_key", "openwaters_token", "openwaters_minted_token", "openwaters_key_seed"})
 # ! The user's own adsb.lol API key (backlog 336): optional, sent only to adsb.lol (asked while adsb.fi is failing)
 # by the shared poll, saw-livetrack 0.2.36. Without one adsb.lol allows 500 requests a day per IP.
 CONF_ADSBLOL_KEY = "adsblol_api_key"
-# The entry's line; each Open Waters record carries its own, which a vessel shows when it has one.
-AIS_ATTRIBUTION = "Open Waters AIS (https://openwaters.io/ais/)"
-# The list's ODbL line is the library's since saw-livetrack 0.2.21 (the same text; Live Track Ships credits by it).
-from saw_livetrack.enforcement_vessels import LIST_ATTRIBUTION as VESSEL_LIST_ATTRIBUTION  # noqa: E402
 
 # --- configuration keys (the focus area is stored as two numbers, as Live Track Aircraft's centre) ---
 CONF_LATITUDE = "latitude"

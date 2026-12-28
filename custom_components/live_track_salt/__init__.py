@@ -4,6 +4,9 @@ The list is the public EnforcementAircraft data repository (ODbL v1.0), read thr
 saw_livetrack.enforcement_list; positions come through saw_livetrack.adsb_poll, the instance's one
 adsb.fi poll. Both are per instance in hass.data under SAW-neutral keys, so whichever integration
 starts first builds them and Live Track Aircraft, when installed, finds the same ones.
+! AIRCRAFT ONLY SINCE 0.2.0 (2026-12-27): listed Coast Guard vessels are Live Track Ships', which marks them wherever
+it draws ships. This integration asks nothing of Open Waters AIS: that service logs which vessels a client asks for, and
+the list named SALT's users by itself.
 ! The list stands alone: no data, code, token or task shared with any other SAW data service
 (Lee, 2026-10-23; tests/test_tracker.py checks the code for it).
 """
@@ -21,11 +24,9 @@ from homeassistant.helpers.event import async_track_time_interval
 
 from saw_livetrack import adsb_poll as ap
 from saw_livetrack import enforcement_list as el
-from saw_livetrack import enforcement_vessels as ev
 from saw_livetrack import faa_registry as fr
-from saw_livetrack import vessel_photos as vp
 
-from .const import CONF_AISSTREAM_KEY, CONSUMER, DOMAIN
+from .const import CONSUMER, DOMAIN, RETIRED_KEYS
 from .coordinator import EnforcementCoordinator
 from .shared_map_card import async_offer_map_card, async_withdraw_map_card
 from .web import register as register_views
@@ -63,23 +64,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # not. Every aircraft fills by the owner rules; the list adds the glow.
     registry = fr.shared(hass.data, hass.config.path(".storage"))
     await registry.load(hass.async_add_executor_job)
-    # ! ENFORCEMENT VESSELS (backlog 315): the EnforcementVessels list, one reader per instance, and its MMSIs
-    # on the shared Open Waters client's VESSELS connection, on SALT's own token (backlog 371).
-    # The reader is saw_livetrack.enforcement_vessels since 0.2.20; Live Track Ships finds the same one.
-    first_vessels = ev.STORE_KEY not in hass.data
-    vessel_reader = ev.shared_list(hass.data, hass.config.path(".storage", ev.CACHE_NAME))
-    if first_vessels:
-        await hass.async_add_executor_job(vessel_reader.load_cache)
-    # ! VESSEL PHOTOS (06_MAP_CONTRACT.md D4g; 2026-11-21): Wikidata and Commons by IMO, else MMSI, one book
-    # per instance (saw_livetrack.vessel_photos), shared with Live Track Ships when it is on the same library.
-    # Never blocks setup: a failure leaves the map without vessel photos.
-    try:
-        await vp.shared(hass.data, hass.config.path(".storage"), hass.async_add_executor_job,
-                        lambda coro: hass.async_create_background_task(coro, "saw_vessel_photo_book"),
-                        async_get_clientsession(hass))
-    except Exception:  # noqa: BLE001
-        _LOGGER.warning("Vessel photos not started", exc_info=True)
-    coordinator = EnforcementCoordinator(hass, entry, poll, reader, registry, vessel_reader)
+    coordinator = EnforcementCoordinator(hass, entry, poll, reader, registry)
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
 
     async def _check_list(_now=None) -> None:
@@ -87,13 +72,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     hass.async_create_background_task(_check_list(), "live_track_salt_list")
 
-    async def _check_vessels(_now=None) -> None:
-        await vessel_reader.refresh(_list_session(hass), hass.async_add_executor_job)
-        await coordinator.async_sync_vessels()
-
-    await coordinator.async_sync_vessels()        # a cached list subscribes at once
-    hass.async_create_background_task(_check_vessels(), "live_track_salt_vessels")
-    entry.async_on_unload(async_track_time_interval(hass, _check_vessels, LIST_TICK))
     entry.async_on_unload(async_track_time_interval(hass, _check_list, LIST_TICK))
 
     async def _check_registry(_now=None) -> None:
@@ -112,10 +90,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     not an uninstall (card SSOT 67.6); async_remove_entry does it."""
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
-        coordinator = hass.data[DOMAIN].pop(entry.entry_id, None)
-        # Its MMSIs leave the shared Open Waters client; the last consumer of a connection closes it.
-        if coordinator is not None:
-            await coordinator.async_stop_vessels()
+        hass.data[DOMAIN].pop(entry.entry_id, None)
         # Its hexes leave the union round and its claims go, so Live Track Aircraft stops skipping them.
         poll = hass.data.get(ap.STORE_KEY)
         if poll is not None:
@@ -136,13 +111,13 @@ async def _reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Version 1 -> 2 (backlog 371, 2026-12-06): aisstream.io stops on 31 December 2026, so its key is dropped from
-    data and options. Nothing else changes; the listed vessels move to Open Waters on a token made for this install at
-    the next setup (ow_token.py). A version from the future is refused."""
-    if entry.version > 2:
+    """To version 3: everything kept for vessels is dropped (RETIRED_KEYS): aisstream's key (version 2, 2026-12-06), then
+    the Open Waters tokens and the key one was made for (version 3, 2026-12-27). Nothing else changes. A version from
+    the future is refused."""
+    if entry.version > 3:
         return False
-    if entry.version == 1:
-        data = {k: v for k, v in entry.data.items() if k != CONF_AISSTREAM_KEY}
-        options = {k: v for k, v in entry.options.items() if k != CONF_AISSTREAM_KEY}
-        hass.config_entries.async_update_entry(entry, data=data, options=options, version=2)
+    if entry.version < 3:
+        data = {k: v for k, v in entry.data.items() if k not in RETIRED_KEYS}
+        options = {k: v for k, v in entry.options.items() if k not in RETIRED_KEYS}
+        hass.config_entries.async_update_entry(entry, data=data, options=options, version=3)
     return True

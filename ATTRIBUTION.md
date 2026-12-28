@@ -15,22 +15,9 @@ adsb.lol while adsb.fi is failing. A focus area lying inside Live Track Aircraft
 that circle's last answer, which may also have come from adsb.lol. An aircraft drawn from such an answer
 credits adsb.lol.
 
-## Vessel positions: Open Waters AIS
-
-Vessel positions are streamed at runtime from [Open Waters AIS](https://openwaters.io/ais/), with a free
-personal token made once for the install (no account, no email), or the user's own token. Each record
-carries the credit line Open Waters asks to be shown (for example "Open Waters AIS (https://openwaters.io/ais/).
-AISHub (https://www.aishub.net)"), and every vessel's attribution carries it. Personal use is free; each data
-source keeps its own licence and attribution (<https://openwaters.io/ais/#license>). Nothing from it is
-shipped in this repository. Until version 0.1.6 the source was aisstream.io, which published no terms of use
-and stops on 31 December 2026.
-
-## The lists: EnforcementAircraft and EnforcementVessels (ODbL v1.0)
+## The list: EnforcementAircraft (ODbL v1.0)
 
 Contains information from [EnforcementAircraft](https://github.com/StrausbergAutomationWorks/EnforcementAircraft),
-which is made available under the [Open Database License (ODbL) v1.0](https://opendatacommons.org/licenses/odbl/1-0/).
-
-Contains information from [EnforcementVessels](https://github.com/StrausbergAutomationWorks/EnforcementVessels),
 which is made available under the [Open Database License (ODbL) v1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
 ## Aircraft owners: the FAA registry
@@ -46,13 +33,12 @@ attribution. Icons by [ADS-B Radar](https://adsb-radar.com), used with permissio
 StrausbergAutomationWorks were donated to ADS-B Radar and are under its terms. The ring this
 integration draws over a detected aircraft is its own.
 
-## The vessel icon and the brand icon
+## The brand icon
 
-`custom_components/live_track_salt/icons/vessel.svg` is Live Track Ships' generic hull, drawn for
-StrausbergAutomationWorks, under the MIT licence in `LICENSE`. The brand icon in
-`custom_components/live_track_salt/brand/` is the StrausbergAutomationWorks logo with that hull and the
-library's Beechcraft King Air 350 (`kingair350.svg`, drawn for StrausbergAutomationWorks to the type's
-published dimensions and donated to ADS-B Radar, so it is under ADS-B Radar's terms, above).
+The brand icon in `custom_components/live_track_salt/brand/` is the StrausbergAutomationWorks logo with Live Track
+Ships' generic hull (drawn for StrausbergAutomationWorks, MIT) and the library's Beechcraft King Air 350
+(`kingair350.svg`, drawn for StrausbergAutomationWorks to the type's published dimensions and donated to ADS-B Radar, so
+it is under ADS-B Radar's terms, above).
 
 ## Flight routes: adsbdb
 
@@ -88,16 +74,6 @@ cannot change it:
 Each photo belongs to its photographer. The photos are not covered by the MIT licence in `LICENSE`, which applies to
 the code in this repository. If you show the map to others, keep the photographer's name and the link with each
 photo.
-
-## Vessel photos: Wikidata and Wikimedia Commons
-
-For each listed vessel the integration asks Wikidata (https://www.wikidata.org) at runtime which item carries the
-vessel's IMO number or, when that finds nothing, its MMSI number, and asks Wikimedia Commons
-(https://commons.wikimedia.org) for that item's image: a thumbnail address, the file's page, its author and its
-licence. Wikidata's data is under CC0 1.0. Each image stays under its own licence, which is shown with it beside its
-author's name, and links to its page on Commons; the viewer's browser loads it from Wikimedia. The requests carry a
-User-Agent naming the shared `saw-livetrack` library and its repository, as Wikimedia's policy asks. Nothing from
-either is shipped in this repository.
 
 ## The map card
 

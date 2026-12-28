@@ -35,7 +35,7 @@ class AdsbLolKey(unittest.TestCase):
 
     def test_the_poll_has_it_before_the_first_request_and_unload_drops_it(self):
         c = src("coordinator.py")
-        init = c[c.index("def __init__"):c.index("async def async_sync_vessels")]
+        init = c[c.index("def __init__"):c.index("async def _async_update_data")]
         self.assertIn('self.adsblol_key = str(opts.get(CONF_ADSBLOL_KEY) or "").strip()', init)
         self.assertIn("poll.set_key(CONSUMER, self.adsblol_key)", init)
         self.assertIn("poll.release(CONSUMER)", src("__init__.py"))

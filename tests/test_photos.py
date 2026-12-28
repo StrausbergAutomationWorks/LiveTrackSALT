@@ -11,7 +11,6 @@ import unittest
 
 from _load import load, source
 from saw_livetrack import aircraft_photos as AP
-from saw_livetrack import vessel_photos as VP
 
 const = load("const")
 
@@ -75,32 +74,8 @@ class Entities(unittest.TestCase):
         self.assertIn('_photos.lookup_path(PHOTO_URL_BASE, self._identity, rec.get("identity_hidden"))', cls)
         self.assertNotIn("marker_photo_lookup", "".join(re.findall(r"_PASSTHROUGH = \((.*?)\)", g, re.S)))
 
-    def test_vessels_carry_the_photo_unrecorded_by_imo_then_mmsi(self):
-        g = source("geo_location.py")
-        cls = g[g.index("class EnforcementVessel"):]
-        self.assertIn('_unrecorded_attributes = frozenset({"marker_photo"})', cls)
-        self.assertIn('book.photo(rec.get("imo"), self._mmsi, self._photo_arrived)', cls)
-        self.assertIn("book.forget_waiter(self._photo_arrived)", cls)
-        self.assertIn("self.hass.data.get(_vphotos.STORE_KEY)", cls)
-
-    def test_the_vessel_record_keeps_a_broadcast_imo_unpublished(self):
-        v = source("vessels.py")
-        self.assertIn('rec["imo"] = str(imo)', v)
-        self.assertIn("1000000 <= imo <= 9999999", v)
-        g = source("geo_location.py")
-        vessel_pass = re.search(r"_VESSEL_PASSTHROUGH = \((.*?)\)", g, re.S).group(1)
-        self.assertNotIn('"imo"', vessel_pass)
-
-    def test_the_book_is_started_once_and_never_blocks_setup(self):
-        init = source("__init__.py")
-        start = init.index("await vp.shared(")
-        self.assertLess(init.rfind("try:", 0, start), start)
-        self.assertIn("except Exception:", init[start:start + 600])
-        self.assertIn('hass.config.path(".storage")', init[start:start + 300])
-
     def test_library_store_keys_are_saw_neutral(self):
         self.assertEqual(AP.STORE_KEY, "saw_aircraft_photos")
-        self.assertEqual(VP.STORE_KEY, "saw_vessel_photo_book")
 
 
 class Manifest(unittest.TestCase):
