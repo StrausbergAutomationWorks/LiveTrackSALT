@@ -19,6 +19,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from saw_livetrack import adsbdb as _adsbdb
+from saw_livetrack import exposed
 from saw_livetrack import aircraft_photos as _photos
 
 from .const import (
@@ -48,6 +49,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry,
                             async_add_entities: AddEntitiesCallback) -> None:
     coordinator: EnforcementCoordinator = hass.data[DOMAIN][entry.entry_id]
     live: dict[str, EnforcementAircraft] = {}
+    # What was on the map when Home Assistant last stopped, and has not come back.
+    exposed.sweep(hass, ["geo_location.salt_aircraft_"])
+
+    async def _leave(entity: EnforcementAircraft) -> None:
+        await entity.async_remove(force_remove=True)
+        # Home Assistant's record of it for the voice assistants goes too.
+        exposed.forget(hass, entity.entity_id)
 
     @callback
     def _sync() -> None:
@@ -60,7 +68,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry,
         # ! Departed aircraft are REMOVED: with no registry row there is nothing to keep.
         for gone in [i for i in live if i not in current]:
             entity = live.pop(gone)
-            entity.hass.async_create_task(entity.async_remove(force_remove=True))
+            entity.hass.async_create_task(_leave(entity))
 
     _sync()
     entry.async_on_unload(coordinator.async_add_listener(_sync))
