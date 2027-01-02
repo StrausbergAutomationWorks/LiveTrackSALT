@@ -21,7 +21,7 @@ trabajo. También dibuja cada avión de una zona que elijas.
 > [Sugiérelo](#ayúdanos-a-hacerlo-crecer), o añádelo tú mismo: te ayudaremos a
 > hacerlo.
 
-**Estado: 0.2.0, publicada.** En el catálogo del Marketplace ([instálalo más
+**Estado: 0.2.1, publicada.** En el catálogo del Marketplace ([instálalo más
 abajo](#instalarlo-paso-a-paso)).
 
 Obra original de StrausbergAutomationWorks. Sin relación con adsb.fi, adsb.lol,
